@@ -35,7 +35,7 @@ echo $item->meta['movie']['code'];              // YMDS-282
 - Multi-hop discovery: list items carry a `nextCrawlType` so sub-listings
   (e.g. XCITY) crawl to terminal detail items
 - Automatic site and crawl-type detection from the URL
-- Typed immutable results built on `jooservices/dto` v3
+- Typed immutable results built on `jooservices/dto` v3 or v4
 - HTTP fetching through `jooservices/client` v4.4.1+
 - Adaptive fallback through curl-impersonate, Playwright, stealth browser modes, Puppeteer, and FlareSolverr
 - Browser cookie handoff, challenge-page detection, and JavBus age-verification handling
@@ -47,7 +47,7 @@ echo $item->meta['movie']['code'];              // YMDS-282
 ## Requirements
 
 - PHP `^8.5`
-- PHP extensions: `dom`, `libxml`
+- PHP extensions: `dom`, `libxml`; DTO v4 also requires `mbstring`
 - Composer
 - A way to run PHP: your own PHP 8.5, the project's Docker (`docker compose`), or a shared runtime configured with `CRAWLERX_PHP`
 - A Playwright browser service and a FlareSolverr service reachable by URL when you crawl browser-likely sites (see Runtime configuration)
@@ -67,7 +67,9 @@ composer require jooservices/crawlerx:@dev
 ```
 
 The path installation uses this checkout's actual requirements, including
-`jooservices/client` v4 and `jooservices/dto` v3.
+`jooservices/client` v4 and `jooservices/dto` v3 or v4. Composer selects a
+compatible pair; DTO v4 requires `ext-mbstring` and a client release that
+accepts DTO v4.
 
 ### Tagged release
 
