@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Allow `jooservices/dto` v3 or v4 and add `mbstring` to the PHP tooling image for DTO v4 compatibility (JOOXCR-729).
+
 ### Added
 
 - `docs/manifest.schema.json` writes the adapter manifest contract as a JSON Schema (keys, types, required keys, the slug pattern, the capability, pagination and fetch values), and `tests/Unit/Tools/ManifestSchemaContractTest.php` validates every `src/Adapters/*/manifest.json` against it and names the adapter, the path and the violated rule. Test support only, no change to any manifest or adapter (JOOXCR-513).

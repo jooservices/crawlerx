@@ -2,7 +2,7 @@
 
 Follow workspace [`AGENTS.md`](../AGENTS.md). Canonical policy is at the JOOservices workspace root.
 
-PHP `^8.5` crawl/parse library for JAV catalog sites. Uses `jooservices/client` v4 and `jooservices/dto` v3.
+PHP `^8.5` crawl/parse library for JAV catalog sites. Supports `jooservices/client` v4 and `jooservices/dto` v3 or v4; DTO v4 needs `ext-mbstring`.
 
 ## Configuration and runtime
 
