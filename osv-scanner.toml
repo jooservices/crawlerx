@@ -4,3 +4,9 @@
 id = "GHSA-gcqx-w48m-w2h4"
 ignoreUntil = 2026-12-31
 reason = "deepmerge 4.3.1 is the latest release and has no fix. It is used by puppeteer-extra and its user-preferences plugin in the private, dev-only crawlerx-scripts tooling to merge trusted local launch options; no attacker-controlled input reaches mergeObject()."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2026-12-31
+reason = "glob 7.2.3 is pulled in by rimraf 3 of puppeteer-extra-plugin-user-data-dir; the fix is glob 14.0.6, whose API rimraf 3 cannot use. The flaw needs a glob ignore option with a root or cwd path that contains braces; rimraf only deletes a temporary browser profile directory it created itself, so no such path or pattern reaches glob. Used only in the private, dev-only crawlerx-scripts tooling."
+
