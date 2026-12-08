@@ -29,17 +29,17 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
           fi
 
       - name: Cache Composer vendor
@@ -57,6 +57,94 @@ jobs:
 
       - name: Composer validate
         run: tools/ci/docker-compose run --rm php composer validate --strict
+
+  dto-compatibility:
+    name: DTO compatibility (v${{ matrix.dto-version }})
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        dto-version: ['3.2.0', '4.0.0']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache PHP image
+        id: php-image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
+
+      - name: Load or build PHP image
+        run: |
+          set -euo pipefail
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
+          else
+            tools/ci/docker-compose build php
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
+          fi
+
+      - name: Cache Composer vendor
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: vendor-cache
+        with:
+          path: vendor
+          key: composer-vendor-${{ hashFiles('composer.lock') }}-dto-${{ matrix.dto-version }}
+
+      - name: Install dependencies
+        if: steps.vendor-cache.outputs.cache-hit != 'true'
+        run: tools/ci/docker-compose run --rm php composer install --no-interaction --prefer-dist
+
+      - name: Resolve exact DTO tag
+        run: |
+          tools/ci/docker-compose run --rm php composer require "jooservices/dto:${{ matrix.dto-version }}" --no-update --no-interaction
+          tools/ci/docker-compose run --rm php composer update jooservices/dto --with-all-dependencies --no-interaction --prefer-dist
+
+      - name: Report resolved package versions
+        run: |
+          tools/ci/docker-compose run --rm php composer show --locked jooservices/client
+          tools/ci/docker-compose run --rm php composer show --locked jooservices/dto
+
+      - name: Run PHPUnit suite
+        run: tools/ci/docker-compose run --rm php composer test
+
+  php-compatibility:
+    name: PHP compatibility (${{ matrix.php-version }})
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        php-version: ['8.6.0']
+    env:
+      PHP_VERSION: ${{ matrix.php-version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build PHP compatibility image
+        run: tools/ci/docker-compose build php
+
+      - name: Install dependencies
+        id: install
+        run: tools/ci/docker-compose run --rm php composer install --no-interaction --prefer-dist
+
+      - name: Composer validate
+        if: always() && steps.install.outcome == 'success'
+        run: tools/ci/docker-compose run --rm php composer validate --strict
+
+      - name: PHPUnit without coverage
+        if: always() && steps.install.outcome == 'success'
+        run: tools/ci/docker-compose run --rm php composer test
 
   lint:
     name: Lint (${{ matrix.name }})
@@ -87,17 +175,17 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
           fi
 
       - name: Cache Composer vendor
@@ -131,17 +219,17 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
           fi
 
       - name: Cache Composer vendor
@@ -184,18 +272,18 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         if: matrix.name == 'Dependencies'
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
           fi
 
       - name: Cache Composer vendor
@@ -272,6 +360,8 @@ jobs:
           - suite: Feature
             shard: 4
             total: 4
+    env:
+      PHP_VERSION: '8.5.13'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -282,17 +372,17 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php-8.5.13.tar
+          key: crawlerx-php-8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f "/tmp/crawlerx-php-${PHP_VERSION}.tar" ]]; then
+            docker load -i "/tmp/crawlerx-php-${PHP_VERSION}.tar"
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save "jooservices/crawlerx:php${PHP_VERSION}" -o "/tmp/crawlerx-php-${PHP_VERSION}.tar"
           fi
 
       - name: Cache Composer vendor
@@ -312,19 +402,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/coverage build/shards
-          list="build/shards/${{ matrix.suite }}-${{ matrix.shard }}.paths"
+          list="build/shards/8.5.13-${{ matrix.suite }}-${{ matrix.shard }}.paths"
           tools/ci/docker-compose run --rm php php tools/ci/phpunit-shard.php \
             "tests/${{ matrix.suite }}" ${{ matrix.shard }} ${{ matrix.total }} "${list}"
           mapfile -t files < "${list}"
           tools/ci/docker-compose run --rm php ./vendor/bin/phpunit \
-            --coverage-clover="build/coverage/clover-${{ matrix.suite }}-${{ matrix.shard }}.xml" \
+            --coverage-clover="build/coverage/clover-8.5.13-${{ matrix.suite }}-${{ matrix.shard }}.xml" \
             "${files[@]}"
 
       - name: Upload shard coverage artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.suite }}-${{ matrix.shard }}
-          path: build/coverage/clover-${{ matrix.suite }}-${{ matrix.shard }}.xml
+          name: coverage-8.5.13-${{ matrix.suite }}-${{ matrix.shard }}
+          path: build/coverage/clover-8.5.13-${{ matrix.suite }}-${{ matrix.shard }}.xml
           if-no-files-found: error
 
   test:
@@ -342,6 +432,8 @@ jobs:
           - name: Feature
             suite: Feature
             total: 4
+    env:
+      PHP_VERSION: '8.5.13'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -352,17 +444,17 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php-8.5.13.tar
+          key: crawlerx-php-8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f "/tmp/crawlerx-php-${PHP_VERSION}.tar" ]]; then
+            docker load -i "/tmp/crawlerx-php-${PHP_VERSION}.tar"
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save "jooservices/crawlerx:php${PHP_VERSION}" -o "/tmp/crawlerx-php-${PHP_VERSION}.tar"
           fi
 
       - name: Cache Composer vendor
@@ -381,7 +473,7 @@ jobs:
       - name: Download shard coverage artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: coverage-${{ matrix.suite }}-*
+          pattern: coverage-8.5.13-${{ matrix.suite }}-*
           path: build/coverage/shards
           merge-multiple: true
 
@@ -391,17 +483,17 @@ jobs:
           mkdir -p build/coverage
           inputs=()
           for shard in $(seq 1 ${{ matrix.total }}); do
-            inputs+=("build/coverage/shards/clover-${{ matrix.suite }}-${shard}.xml")
+            inputs+=("build/coverage/shards/clover-8.5.13-${{ matrix.suite }}-${shard}.xml")
           done
           tools/ci/docker-compose run --rm php php tools/coverage-merge-clovers.php \
-            "build/coverage/clover-${{ matrix.suite }}.xml" "${inputs[@]}"
+            "build/coverage/clover-8.5.13-${{ matrix.suite }}.xml" "${inputs[@]}"
           ls -la build/coverage
 
       - name: Upload suite coverage artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.suite }}
-          path: build/coverage/clover-${{ matrix.suite }}.xml
+          name: coverage-8.5.13-${{ matrix.suite }}
+          path: build/coverage/clover-8.5.13-${{ matrix.suite }}.xml
           if-no-files-found: error
 
   coverage:
@@ -427,44 +519,44 @@ jobs:
         id: php-image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /tmp/crawlerx-php85.tar
-          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+          path: /tmp/crawlerx-php8.5.13.tar
+          key: crawlerx-php8.5.13-${{ hashFiles('Dockerfile') }}
 
       - name: Load or build PHP image
         run: |
           set -euo pipefail
-          if [[ -f /tmp/crawlerx-php85.tar ]]; then
-            docker load -i /tmp/crawlerx-php85.tar
+          if [[ -f /tmp/crawlerx-php8.5.13.tar ]]; then
+            docker load -i /tmp/crawlerx-php8.5.13.tar
           else
             tools/ci/docker-compose build php
-            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+            docker save jooservices/crawlerx:php8.5.13 -o /tmp/crawlerx-php8.5.13.tar
           fi
 
       - name: Download coverage artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: coverage-*
+          pattern: coverage-8.5.13-*
           path: build/coverage/matrix
           merge-multiple: true
 
       - name: Enforce coverage and merge Clover reports
         run: |
           set -euo pipefail
-          # Ignore shard-only clover files; the suite aggregators upload clover-Unit/Feature.xml
-          tools/ci/docker-compose run --rm php php tools/coverage-enforce.php build/coverage/matrix/clover-Unit.xml
-          tools/ci/docker-compose run --rm php php tools/coverage-enforce.php build/coverage/matrix/clover-Feature.xml
+          # Ignore shard-only clover files; use the PHP 8.5 suite aggregates.
+          tools/ci/docker-compose run --rm php php tools/coverage-enforce.php build/coverage/matrix/clover-8.5.13-Unit.xml
+          tools/ci/docker-compose run --rm php php tools/coverage-enforce.php build/coverage/matrix/clover-8.5.13-Feature.xml
           tools/ci/docker-compose run --rm php php tools/coverage-union.php \
-            build/coverage/matrix/clover-Unit.xml \
-            build/coverage/matrix/clover-Feature.xml 90
+            build/coverage/matrix/clover-8.5.13-Unit.xml \
+            build/coverage/matrix/clover-8.5.13-Feature.xml 90
           tools/ci/docker-compose run --rm php php tools/coverage-merge.php \
-            build/coverage/matrix/clover-Unit.xml \
-            build/coverage/matrix/clover-Feature.xml \
+            build/coverage/matrix/clover-8.5.13-Unit.xml \
+            build/coverage/matrix/clover-8.5.13-Feature.xml \
             build/coverage/clover-combined.xml
           ls -la build/coverage
 
       - name: Upload to Codecov
         if: github.event.pull_request.user.type != 'Bot'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: build/coverage/clover-combined.xml
@@ -492,7 +584,7 @@ jobs:
 
       - name: Upload SonarQube analysis
         if: github.event.pull_request.user.type != 'Bot'
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ steps.sonar-config.outputs.host_url }}

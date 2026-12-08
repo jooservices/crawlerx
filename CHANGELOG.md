@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-09
+
+### Changed
+
+- Keep PHP `^8.5` in Composer and use PHP 8.5.13 for the tooling image, lint gates, and coverage; CI also checks PHP 8.6.0 compatibility without coverage. PECL PCOV fails to load on PHP 8.6.0 with `undefined symbol: INI_BOOL`, so coverage remains measured on PHP 8.5.13 until a PCOV release supports PHP 8.6 (JOOXCR-732).
+- Update Composer and npm dependencies, including Puppeteer 26, to their latest compatible stable releases (JOOXCR-732).
+- Update the SonarQube scan action to v8.5.1 (JOOXCR-732).
+- The lint gates run on PHP 8.5.13 only: PHP-CS-Fixer 3.95.33 supports syntax only through PHP 8.5 and the PHPMD worker fails on PHP 8.6.0, so the PHP 8.6.0 job runs `composer validate` and the PHPUnit suite (JOOXCR-732).
+- Require `jooservices/client` v4.6.0+ and support `jooservices/dto` v3.2.0 and v4.0.0, the exact DTO tags exercised by the compatibility CI matrix; add `mbstring` to the PHP tooling image for DTO v4 (JOOXCR-729).
+
+### Added
+
+- `docs/manifest.schema.json` writes the adapter manifest contract as a JSON Schema (keys, types, required keys, the slug pattern, the capability, pagination and fetch values), and `tests/Unit/Tools/ManifestSchemaContractTest.php` validates every `src/Adapters/*/manifest.json` against it and names the adapter, the path and the violated rule. Test support only, no change to any manifest or adapter (JOOXCR-513).
+
+### Fixed
+
+- A request an adapter sends itself and the site refuses or answers with nothing (the 1Pondo-family listing and detail JSON) is now an attempt of its own in the fetch meta of the blocked error: method `http`, the HTTP status, the error code `http_<status>` or `fetch_error`, the cause (`HTTP <status>` or `empty body`) and its duration. Before, the cause was only in the error message, so a caller that records attempts had no row for the request that failed (JOOXCR-371).
+
 ## [1.9.2] - 2026-11-28
 
 ### Fixed
