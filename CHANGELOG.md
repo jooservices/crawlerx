@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-09
+
 ### Changed
 
 - Keep PHP `^8.5` in Composer and use PHP 8.5.13 for the tooling image, lint gates, and coverage; CI also checks PHP 8.6.0 compatibility without coverage. PECL PCOV fails to load on PHP 8.6.0 with `undefined symbol: INI_BOOL`, so coverage remains measured on PHP 8.5.13 until a PCOV release supports PHP 8.6 (JOOXCR-732).
