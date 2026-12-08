@@ -58,6 +58,62 @@ jobs:
       - name: Composer validate
         run: tools/ci/docker-compose run --rm php composer validate --strict
 
+  dto-compatibility:
+    name: DTO compatibility (v${{ matrix.dto-version }})
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        dto-version: ['3.2.0', '4.0.0']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache PHP image
+        id: php-image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/crawlerx-php85.tar
+          key: crawlerx-php85-${{ hashFiles('Dockerfile') }}
+
+      - name: Load or build PHP image
+        run: |
+          set -euo pipefail
+          if [[ -f /tmp/crawlerx-php85.tar ]]; then
+            docker load -i /tmp/crawlerx-php85.tar
+          else
+            tools/ci/docker-compose build php
+            docker save jooservices/crawlerx:php85 -o /tmp/crawlerx-php85.tar
+          fi
+
+      - name: Cache Composer vendor
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: vendor-cache
+        with:
+          path: vendor
+          key: composer-vendor-${{ hashFiles('composer.lock') }}-dto-${{ matrix.dto-version }}
+
+      - name: Install dependencies
+        if: steps.vendor-cache.outputs.cache-hit != 'true'
+        run: tools/ci/docker-compose run --rm php composer install --no-interaction --prefer-dist
+
+      - name: Resolve exact DTO tag
+        run: |
+          tools/ci/docker-compose run --rm php composer require "jooservices/dto:${{ matrix.dto-version }}" --no-update --no-interaction
+          tools/ci/docker-compose run --rm php composer update jooservices/dto --with-all-dependencies --no-interaction --prefer-dist
+
+      - name: Report resolved package versions
+        run: |
+          tools/ci/docker-compose run --rm php composer show --locked jooservices/client
+          tools/ci/docker-compose run --rm php composer show --locked jooservices/dto
+
+      - name: Run PHPUnit suite
+        run: tools/ci/docker-compose run --rm php composer test
+
   lint:
     name: Lint (${{ matrix.name }})
     needs: [validate]

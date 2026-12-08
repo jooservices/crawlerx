@@ -35,8 +35,8 @@ echo $item->meta['movie']['code'];              // YMDS-282
 - Multi-hop discovery: list items carry a `nextCrawlType` so sub-listings
   (e.g. XCITY) crawl to terminal detail items
 - Automatic site and crawl-type detection from the URL
-- Typed immutable results built on `jooservices/dto` v3 or v4
-- HTTP fetching through `jooservices/client` v4.4.1+
+- Typed immutable results built on `jooservices/dto` v3.2.0 or v4.0.0, verified by the DTO compatibility CI matrix
+- HTTP fetching through `jooservices/client` v4.6.0+
 - Adaptive fallback through curl-impersonate, Playwright, stealth browser modes, Puppeteer, and FlareSolverr
 - Browser cookie handoff, challenge-page detection, and JavBus age-verification handling
 - Manifest-driven capability declaration validated against adapter implementations
@@ -67,9 +67,9 @@ composer require jooservices/crawlerx:@dev
 ```
 
 The path installation uses this checkout's actual requirements, including
-`jooservices/client` v4 and `jooservices/dto` v3 or v4. Composer selects a
-compatible pair; DTO v4 requires `ext-mbstring` and a client release that
-accepts DTO v4.
+`jooservices/client` v4.6.0+ and `jooservices/dto` v3.2.0 or v4.0.0, the exact
+DTO tags exercised by the compatibility CI matrix. DTO v4 requires
+`ext-mbstring`.
 
 ### Tagged release
 

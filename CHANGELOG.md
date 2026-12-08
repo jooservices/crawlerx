@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Allow `jooservices/dto` v3 or v4 and add `mbstring` to the PHP tooling image for DTO v4 compatibility (JOOXCR-729).
+- Require `jooservices/client` v4.6.0+ and support `jooservices/dto` v3.2.0 and v4.0.0, the exact DTO tags exercised by the compatibility CI matrix; add `mbstring` to the PHP tooling image for DTO v4 (JOOXCR-729).
 
 ### Added
 
