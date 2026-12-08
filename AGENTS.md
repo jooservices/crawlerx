@@ -6,7 +6,7 @@ PHP `^8.5` crawl/parse library for JAV catalog sites. The tooling image and cove
 
 ## Configuration and runtime
 
-Everything is configured through `.env` (see `.env.example`): `PLAYWRIGHT_URL`, `FLARESOLVERR_URL`, `CRAWLERX_PHP`, `CRAWLERX_*`. Nothing is hard-wired to Docker. In Workspaces the defaults are the shared PHP runtime (`CRAWLERX_PHP=../../../scripts/docker/runtime php@8.5.13`) and the Dev VM services (`scripts/docker/playwright-fetch-vm up`, `scripts/docker/flaresolverr-vm up`); do not start this project's own Docker services unless `.env` points at them.
+Everything is configured through `.env` (see `.env.example`): `PLAYWRIGHT_URL`, `FLARESOLVERR_URL`, `CRAWLERX_PHP`, `CRAWLERX_*`. Nothing is hard-wired to Docker. In Workspaces the defaults are the shared PHP runtime (`CRAWLERX_PHP=../../../scripts/docker/runtime php@8.5`) and the Dev VM services (`scripts/docker/playwright-fetch-vm up`, `scripts/docker/flaresolverr-vm up`); do not start this project's own Docker services unless `.env` points at them.
 
 ## Docker workflow (optional)
 
