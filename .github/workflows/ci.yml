@@ -498,15 +498,15 @@ jobs:
 
   coverage:
     name: Coverage upload
-    needs: [test, security, architecture, php-compatibility]
+    needs: [test, security, architecture]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Require successful test, security, architecture, and PHP compatibility checks
-        if: ${{ needs.test.result != 'success' || needs.security.result != 'success' || needs.architecture.result != 'success' || needs.php-compatibility.result != 'success' }}
+      - name: Require successful test, security, and architecture checks
+        if: ${{ needs.test.result != 'success' || needs.security.result != 'success' || needs.architecture.result != 'success' }}
         run: |
-          echo "::error::Coverage upload requires successful test, security, architecture, and PHP compatibility checks."
+          echo "::error::Coverage upload requires successful test, security, and architecture checks."
           exit 1
 
       - name: Checkout
