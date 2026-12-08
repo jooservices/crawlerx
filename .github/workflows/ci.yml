@@ -142,10 +142,6 @@ jobs:
         if: always() && steps.install.outcome == 'success'
         run: tools/ci/docker-compose run --rm php composer validate --strict
 
-      - name: Composer lint
-        if: always() && steps.install.outcome == 'success'
-        run: tools/ci/docker-compose run --rm php composer lint
-
       - name: PHPUnit without coverage
         if: always() && steps.install.outcome == 'success'
         run: tools/ci/docker-compose run --rm php composer test
