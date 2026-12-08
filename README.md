@@ -49,7 +49,7 @@ echo $item->meta['movie']['code'];              // YMDS-282
 - PHP `^8.5`
 - PHP extensions: `dom`, `libxml`; DTO v4 also requires `mbstring`
 - Composer
-- A way to run PHP: your own PHP 8.5, the project's Docker (`docker compose`), or a shared runtime configured with `CRAWLERX_PHP`
+- A way to run PHP 8.5 or 8.6: your own PHP, the project's Docker (`docker compose`), or a shared runtime configured with `CRAWLERX_PHP`
 - A Playwright browser service and a FlareSolverr service reachable by URL when you crawl browser-likely sites (see Runtime configuration)
 
 Nothing is hard-wired to Docker: every service address and the PHP runner come from `.env`. Docker is one optional way to provide them.
@@ -82,8 +82,10 @@ composer require jooservices/crawlerx:^1.9
 The retired `v1.0.0` is the previous Laravel implementation and does not
 provide this API.
 
-For development inside this repository, build the PHP 8.5 tooling image and
-install its dependencies:
+For development inside this repository, build the PHP 8.5.13 tooling image and
+install its dependencies. CI also checks PHP 8.6.0 compatibility without
+coverage. PECL PCOV fails to load on PHP 8.6.0 with `undefined symbol: INI_BOOL`;
+coverage is measured on PHP 8.5.13 until a PCOV release supports PHP 8.6.
 
 ```bash
 make install
@@ -508,7 +510,7 @@ Everything is configured through environment variables. Copy `.env.example` to `
 
 ## Testing
 
-`make` runs PHP with `CRAWLERX_PHP` from `.env` when it is set (for example a shared runtime), otherwise in `php:8.5-cli-bookworm` through this project's Docker Compose.
+`make` runs PHP with `CRAWLERX_PHP` from `.env` when it is set (for example a shared runtime), otherwise in `php:8.5.13-cli-bookworm` through this project's Docker Compose. To run the suite on the PHP 8.6 compatibility image (it does not install PCOV), clear the shared runner and set the version for that command only: `CRAWLERX_PHP= PHP_VERSION=8.6.0 make test`. Do not export `PHP_VERSION=8.6.0` for the rest of the session: `make ci` needs the default PHP 8.5.13 image because only that image has PCOV.
 
 ```bash
 make build
@@ -518,11 +520,13 @@ make ci
 ```
 
 `make test` runs the deterministic PHPUnit suites. `make ci` runs lint, static
-analysis, both coverage suites, and the 85% coverage checks.
+analysis, both coverage suites, and the 85% coverage checks on PHP 8.5.13.
+PECL PCOV fails to load on PHP 8.6.0 with `undefined symbol: INI_BOOL`; coverage
+remains measured on PHP 8.5.13 until a PCOV release supports PHP 8.6.
 
 | Command | Purpose |
 | --- | --- |
-| `make build` | Build the PHP 8.5 Docker image |
+| `make build` | Build the PHP 8.5.13 tooling Docker image |
 | `make install` | Build and run `composer install` inside Docker |
 | `make shell` | Open an interactive shell in the PHP container |
 | `make validate` | Run `composer validate --strict` |

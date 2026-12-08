@@ -3,7 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: jooservices/crawlerx:php85
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5.13}
+    image: jooservices/crawlerx:php${PHP_VERSION:-8.5.13}
     working_dir: /app
     volumes:
       - .:/app
