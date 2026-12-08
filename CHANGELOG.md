@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Keep PHP `^8.5` in Composer and use PHP 8.5.13 for the tooling image, lint gates, and coverage; CI also checks PHP 8.6.0 compatibility without coverage. PECL PCOV fails to load on PHP 8.6.0 with `undefined symbol: INI_BOOL`, so coverage remains measured on PHP 8.5.13 until a PCOV release supports PHP 8.6 (JOOXCR-732).
+- Update Composer and npm dependencies, including Puppeteer 26, to their latest compatible stable releases (JOOXCR-732).
+- Update the SonarQube scan action to v8.5.1 (JOOXCR-732).
 - Require `jooservices/client` v4.6.0+ and support `jooservices/dto` v3.2.0 and v4.0.0, the exact DTO tags exercised by the compatibility CI matrix; add `mbstring` to the PHP tooling image for DTO v4 (JOOXCR-729).
 
 ### Added
