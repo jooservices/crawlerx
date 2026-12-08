@@ -510,7 +510,7 @@ Everything is configured through environment variables. Copy `.env.example` to `
 
 ## Testing
 
-`make` runs PHP with `CRAWLERX_PHP` from `.env` when it is set (for example a shared runtime), otherwise in `php:8.5.13-cli-bookworm` through this project's Docker Compose. Set `PHP_VERSION=8.6.0` to build and use the PHP 8.6 compatibility image, which does not install PCOV.
+`make` runs PHP with `CRAWLERX_PHP` from `.env` when it is set (for example a shared runtime), otherwise in `php:8.5.13-cli-bookworm` through this project's Docker Compose. To run the suite on the PHP 8.6 compatibility image (it does not install PCOV), clear the shared runner and set the version for that command only: `CRAWLERX_PHP= PHP_VERSION=8.6.0 make test`. Do not export `PHP_VERSION=8.6.0` for the rest of the session: `make ci` needs the default PHP 8.5.13 image because only that image has PCOV.
 
 ```bash
 make build

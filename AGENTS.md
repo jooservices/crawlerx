@@ -18,7 +18,7 @@ make test
 make ci
 ```
 
-Without `CRAWLERX_PHP`, PHP commands run inside this project's Docker (`php:8.5.13-cli-bookworm`). Set `PHP_VERSION=8.6.0` to build the compatibility image; it omits PCOV.
+Without `CRAWLERX_PHP`, PHP commands run inside this project's Docker (`php:8.5.13-cli-bookworm`). For the PHP 8.6 compatibility image (no PCOV) clear `CRAWLERX_PHP` and set the version for one command only: `CRAWLERX_PHP= PHP_VERSION=8.6.0 make test`; `make ci` needs the default 8.5.13 image.
 
 ## Public API
 
