@@ -4,25 +4,25 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eeb2e73aa143432d4e19d95012bc9ad5",
+    "content-hash": "4dd9be4acebe76a7f854100beab289f3",
     "packages": [
         {
             "name": "jooservices/client",
-            "version": "v4.5.0",
+            "version": "v4.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jooservices/client.git",
-                "reference": "191312b7f02070c4024dae6850877356cf12a751"
+                "reference": "ce6fed7e82d9cf4932e0ccc8f16881bbc84fe616"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jooservices/client/zipball/191312b7f02070c4024dae6850877356cf12a751",
-                "reference": "191312b7f02070c4024dae6850877356cf12a751",
+                "url": "https://api.github.com/repos/jooservices/client/zipball/ce6fed7e82d9cf4932e0ccc8f16881bbc84fe616",
+                "reference": "ce6fed7e82d9cf4932e0ccc8f16881bbc84fe616",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
-                "jooservices/dto": "^3.0",
+                "jooservices/dto": "^3.0 || ^4.0",
                 "nyholm/psr7": "^1.8",
                 "php": ">=8.5",
                 "psr/http-client": "^1.0",
@@ -33,10 +33,10 @@
                 "captainhook/captainhook": "^5.23",
                 "fakerphp/faker": "^1.24",
                 "friendsofphp/php-cs-fixer": "^3.65",
-                "guzzlehttp/guzzle": "^7.9",
+                "guzzlehttp/guzzle": "^8.6",
                 "laravel/pint": "^1.18",
                 "phpbench/phpbench": "^1.6",
-                "phpmd/phpmd": "^2.15",
+                "phpmd/phpmd": "^3.0",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
@@ -62,39 +62,38 @@
             "description": "PSR-18 HTTP client with JOOservices developer experience.",
             "support": {
                 "issues": "https://github.com/jooservices/client/issues",
-                "source": "https://github.com/jooservices/client/tree/v4.5.0"
+                "source": "https://github.com/jooservices/client/tree/v4.6.0"
             },
-            "time": "2026-10-10T23:39:04+00:00",
-            "published-time": "2026-10-11T00:25:08+00:00"
+            "time": "2026-11-29T16:39:10+00:00",
+            "published-time": "2026-11-29T21:18:07+00:00"
         },
         {
             "name": "jooservices/dto",
-            "version": "v3.2.0",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jooservices/dto.git",
-                "reference": "8234d19a69479cd03a69c6213483bf3fd3a8e23e"
+                "reference": "69471edd73e14fa12e0ec548733ee83cf366c515"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jooservices/dto/zipball/8234d19a69479cd03a69c6213483bf3fd3a8e23e",
-                "reference": "8234d19a69479cd03a69c6213483bf3fd3a8e23e",
+                "url": "https://api.github.com/repos/jooservices/dto/zipball/69471edd73e14fa12e0ec548733ee83cf366c515",
+                "reference": "69471edd73e14fa12e0ec548733ee83cf366c515",
                 "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
                 "ext-libxml": "*",
+                "ext-mbstring": "*",
                 "php": ">=8.5",
                 "psr/http-message": "^2.0"
             },
             "require-dev": {
-                "captainhook/captainhook": "^5.23",
-                "captainhook/plugin-composer": "^5.3",
                 "fakerphp/faker": "^1.24",
                 "friendsofphp/php-cs-fixer": "^3.65",
                 "laravel/pint": "^1.18",
                 "phpbench/phpbench": "^1.6",
-                "phpmd/phpmd": "^2.15",
+                "phpmd/phpmd": "^3.0",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
@@ -134,8 +133,8 @@
                 "issues": "https://github.com/jooservices/dto/issues",
                 "source": "https://github.com/jooservices/dto"
             },
-            "time": "2026-08-28T20:44:12+00:00",
-            "published-time": "2026-08-28T21:03:49+00:00"
+            "time": "2026-11-28T19:44:15+00:00",
+            "published-time": "2026-11-29T15:50:40+00:00"
         },
         {
             "name": "jooservices/exceptions",
