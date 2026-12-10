@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-10
+
+### Fixed
+
+- AiSex: read the redesigned actress list (the paged sale list `section[data-list="actress_list_sale"]`, 50 cards a page, navigation `nav.rnw-pg`) so the source crawls again; a listing card carries no profile photo because its picture is the cover of a sale title; the detail name leaves out the sale suffix `の出演作品とセール情報` of the new heading; the last page is reported only when the pager is present and links no further page, so a response without a pager leaves the total unknown; the old statistics block (review average, price range, makers) is gone from the redesigned profile and is not read (JOOXCR-744).
+- YUIRA: follow the move of the product listing from `/allproduct/` to `/products/` (pages `/products/page/N/`) and the new markup of the listing and of the product page (title, specification rows, terms, gallery, shop buttons); the old `/product/<slug>/` path still gives the same product id; the page prints no price and no maker row any more (JOOXCR-745).
+
 ## [1.10.0] - 2026-12-09
 
 ### Changed

@@ -10,12 +10,15 @@ final class Site
 
     public const NAME = 'YUIRA';
 
-    /** The product id is the decoded product slug: `/product/<slug>/` gives `<slug>`, or null for any other path. */
+    /**
+     * The product id is the decoded product slug: `/products/<slug>/` gives `<slug>`, and so does the old path
+     * `/product/<slug>/`, which the site redirects. Any other path, and the RSS feed, give null.
+     */
     public static function productId(string $url): ?string
     {
         $path = parse_url($url, PHP_URL_PATH);
 
-        return is_string($path) && preg_match('#^/product/([^/]+)/?$#', $path, $match) === 1
+        return is_string($path) && preg_match('#^/products?/([^/]+)/?$#', $path, $match) === 1 && $match[1] !== 'feed'
             ? rawurldecode($match[1])
             : null;
     }

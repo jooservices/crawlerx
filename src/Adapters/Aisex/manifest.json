@@ -54,7 +54,7 @@
         "fetch": {
             "profile": "adaptive",
             "readyMarkers": {
-                "performer_listing": ["a.actress-card-link[href*='/actress/']"],
+                "performer_listing": ["section[data-list='actress_list_sale'] a.rnw-c[href*='/actress/']"],
                 "performer_detail": [".profile-name"]
             },
             "soft404Markers": ["page not found", "404 not found", "the page you requested was not found"]
@@ -94,8 +94,18 @@
                 "type": "performer_listing"
             },
             {
+                "url": "https://www.aisex.jp/actress/?page=2",
+                "name": "listing-page2.html",
+                "type": "performer_listing"
+            },
+            {
+                "url": "https://www.aisex.jp/actress/?page=10",
+                "name": "listing-last-page.html",
+                "type": "performer_listing"
+            },
+            {
                 "url": "https://www.aisex.jp/actress/1004850/",
-                "name": "detail-aiuti-siori.html",
+                "name": "detail-aiuti-siori-avnator.html",
                 "type": "performer_detail"
             }
         ],
