@@ -6,33 +6,31 @@ namespace JOOservices\CrawlerX\Adapters\Yuira;
 
 final class Selectors
 {
-    public const LISTING_CARDS = 'ul.products > li.product';
+    public const LISTING_CARDS = '.product-grid a.product-card[href]';
 
-    public const CARD_LINK = 'li.title h2 a';
+    public const CARD_TITLE = '.card-title';
 
-    public const CARD_IMAGE = 'img';
+    public const CARD_IMAGE = '.card-thumb img';
 
-    public const PAGE_CURRENT = '.woocommerce-pagination .page-numbers.current';
+    public const PAGE_CURRENT = '.archive-pager .page-numbers.current';
 
-    public const PAGE_NUMBER_LINKS = '.woocommerce-pagination a.page-numbers';
+    public const PAGE_NUMBER_LINKS = '.archive-pager a.page-numbers';
 
-    public const PAGE_NEXT = '.woocommerce-pagination a.next.page-numbers[href]';
+    public const DETAIL_TITLE = 'h1.product-title';
 
-    public const DETAIL_TITLE = 'h2.product_title';
+    public const DETAIL_CONTENT = '.product-description';
 
-    public const DETAIL_CONTENT = '.elementor-widget-woocommerce-product-content .elementor-widget-container';
+    public const GALLERY_MAIN = '.product-gallery .main-image .swiper-slide:not(.swiper-slide-duplicate) img[src]';
 
-    public const DETAIL_PRICE = '.elementor-widget-woocommerce-product-price .woocommerce-Price-amount';
+    public const GALLERY_THUMBNAILS = '.product-gallery li button img[src]';
 
-    public const GALLERY_ITEM = '.woocommerce-product-gallery__wrapper .woocommerce-product-gallery__image';
+    public const PURCHASE_LINK = '.shop-list a.shop-btn[href]';
 
-    public const PURCHASE_LINK = '.flex01 a[href]';
+    public const SPEC_ROW = '.product-spec .spec-row';
 
-    public const META_ROW = '.product_meta .detail-container';
+    public const SPEC_LABEL = 'dt';
 
-    public const META_LABEL = '.detail-label';
+    public const SPEC_VALUE = 'dd';
 
-    public const META_VALUE = '.detail-content';
-
-    public const CATEGORY_LINKS = '.product_meta .posted_in a';
+    public const TERM_LINKS = '.product-terms a';
 }

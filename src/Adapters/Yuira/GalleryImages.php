@@ -9,8 +9,9 @@ use JOOservices\CrawlerX\Adapters\Concerns\ParsesHtml;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * The work's own images: the WooCommerce product gallery, in page order, each as its full-size link and its
- * lazy-load thumbnail. Related-product covers and site chrome are outside the gallery and never read.
+ * The product's own images: the main slides of the product gallery in page order, each with the thumbnail that
+ * has the same position in the thumbnail strip. Related-product covers and site chrome are outside the gallery
+ * and never read.
  */
 final class GalleryImages
 {
@@ -20,19 +21,14 @@ final class GalleryImages
     /** @return list<array{url: string, thumbnail_url: ?string}> */
     public function read(Crawler $page): array
     {
-        $images = [];
-        $page->filter(Selectors::GALLERY_ITEM)->each(function (Crawler $item) use (&$images): void {
-            $full = $this->firstAttribute($item, 'a[href]', 'href');
-            if ($full === null) {
-                return;
-            }
+        $thumbnails = $page->filter(Selectors::GALLERY_THUMBNAILS)->each(
+            fn(Crawler $image): string => $this->absolute(Site::BASE_URL, (string) $image->attr('src')),
+        );
 
-            $url = $this->absolute(Site::BASE_URL, $full);
-            $thumbnail = $this->firstAttribute($item, 'img', 'data-src');
-            $images[$url] ??= [
-                'url' => $url,
-                'thumbnail_url' => $thumbnail === null ? null : $this->absolute(Site::BASE_URL, $thumbnail),
-            ];
+        $images = [];
+        $page->filter(Selectors::GALLERY_MAIN)->each(function (Crawler $image, int $position) use (&$images, $thumbnails): void {
+            $url = $this->absolute(Site::BASE_URL, (string) $image->attr('src'));
+            $images[$url] ??= ['url' => $url, 'thumbnail_url' => $thumbnails[$position] ?? null];
         });
 
         return array_values($images);

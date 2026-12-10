@@ -25,14 +25,14 @@ trait UrlDetectRules
                 urlType: 'detail',
                 crawlType: CrawlType::Detail,
                 priority: 100,
-                matcher: static fn(string $url, string $path, string $query): bool => preg_match('#^/product/[^/]+/?$#', $path) === 1,
+                matcher: static fn(string $url, string $path, string $query): bool => Site::productId($url) !== null,
             ),
             new ImportMatchRule(
                 entity: ImportEntity::Movie,
                 urlType: 'listing',
                 crawlType: CrawlType::Listing,
                 priority: 80,
-                matcher: static fn(string $url, string $path, string $query): bool => rtrim($path, '/') === '/allproduct',
+                matcher: static fn(string $url, string $path, string $query): bool => preg_match('#^/(products|allproduct)(/page/\\d+)?/?$#', $path) === 1,
             ),
         ];
     }
