@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace JOOservices\CrawlerX\Adapters\Aisex\Types;
 
 use JOOservices\CrawlerX\Adapters\AbstractType;
-use JOOservices\CrawlerX\Adapters\Aisex\Photo;
 use JOOservices\CrawlerX\Adapters\Aisex\Selectors;
 use JOOservices\CrawlerX\Adapters\Concerns\MatchesUrlPath;
 use JOOservices\CrawlerX\Adapters\Concerns\NormalizesUrls;
@@ -57,7 +56,6 @@ final class PerformerListing extends AbstractType implements TypeInterface
                 url: $url,
                 externalId: $externalId,
                 title: $title,
-                data: ['profile_image_url' => (new Photo())->url($node, $request->url)],
             );
         });
 
@@ -67,7 +65,6 @@ final class PerformerListing extends AbstractType implements TypeInterface
 
         $currentPage = $this->currentPage($crawler) ?? $this->queryNumber($request->url, 'page') ?? 1;
         $nextUrl = $this->nextUrl($crawler, $request->url, $currentPage);
-        $lastPage = $this->lastPage($crawler);
 
         return new CrawlListResultDto(
             url: $request->url,
@@ -76,7 +73,8 @@ final class PerformerListing extends AbstractType implements TypeInterface
             items: array_values($items),
             pagination: new CrawlPaginationDto(
                 currentPage: $currentPage,
-                lastPage: $lastPage,
+                // The navigation shows a window of pages: only the end of the list says which page is the last one.
+                lastPage: $nextUrl === null ? $currentPage : null,
                 nextPage: $nextUrl === null ? null : $this->queryNumber($nextUrl, 'page'),
                 nextUrl: $nextUrl,
                 hasNextPage: $nextUrl !== null,
@@ -130,27 +128,5 @@ final class PerformerListing extends AbstractType implements TypeInterface
         }
 
         return $this->absolute($baseUrl, $href);
-    }
-
-    private function lastPage(Crawler $crawler): ?int
-    {
-        $nav = $crawler->filter(Selectors::PAGINATION_NAV);
-        if ($nav->count() === 0) {
-            return null;
-        }
-
-        $last = null;
-
-        $nav->first()->filter('a[href*="?page="]')->each(function (Crawler $node) use (&$last): void {
-            $href = $node->attr('href');
-            if (is_string($href) && preg_match('/[?&]page=(\d+)$/', $href, $match) === 1) {
-                $page = (int) $match[1];
-                if ($last === null || $page > $last) {
-                    $last = $page;
-                }
-            }
-        });
-
-        return $last;
     }
 }

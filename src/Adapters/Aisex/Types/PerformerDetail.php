@@ -42,7 +42,7 @@ final class PerformerDetail extends AbstractType implements TypeInterface
             throw new CrawlParseException('Aisex performer detail is missing a valid name.');
         }
 
-        $name = $this->normalizeText($nameNode->first()->text('')) ?? '';
+        $name = $this->normalizeText($this->ownText($nameNode->first())) ?? '';
         $externalId = $this->pathMatch($request->url, '#^/actress/(\\d+)/?$#');
         if ($name === '') {
             throw new CrawlParseException('Aisex performer detail is missing a valid name.');
@@ -284,5 +284,23 @@ final class PerformerDetail extends AbstractType implements TypeInterface
         $node = $crawler->filter(Selectors::PROFILE_IMAGE);
 
         return $node->count() === 0 ? null : (new Photo())->url($node->first(), $baseUrl);
+    }
+
+    /** The heading is "<name><span>の出演作品とセール情報</span>": only the text outside child elements is the name. */
+    private function ownText(Crawler $node): string
+    {
+        $element = $node->getNode(0);
+        if ($element === null) {
+            return '';
+        }
+
+        $text = '';
+        foreach ($element->childNodes as $child) {
+            if ($child->nodeType === XML_TEXT_NODE) {
+                $text .= $child->textContent;
+            }
+        }
+
+        return $text;
     }
 }

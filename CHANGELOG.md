@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- AiSex: read the redesigned actress list (the paged sale list `section[data-list="actress_list_sale"]`, 50 cards a page, navigation `nav.rnw-pg`) so the source crawls again; a listing card carries no profile photo because its picture is the cover of a sale title; the detail name leaves out the sale suffix `の出演作品とセール情報` of the new heading (JOOXCR-744).
+
 ## [1.10.0] - 2026-12-09
 
 ### Changed

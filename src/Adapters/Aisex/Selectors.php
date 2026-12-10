@@ -6,18 +6,20 @@ namespace JOOservices\CrawlerX\Adapters\Aisex;
 
 final class Selectors
 {
-    public const PERFORMER_CARDS = 'a.actress-card-link[href*="/actress/"]';
+    /** The paged sale list; the first page also has a featured block of cards that is not part of the listing. */
+    public const PERFORMER_CARDS = 'section[data-list="actress_list_sale"] a.rnw-c[href*="/actress/"]';
 
+    /** The picture of a listing card is the cover of a sale title, not a photo of the actress. */
     public const PERFORMER_PHOTO = '.actress-card-image img[src]';
 
     /** The site's stand-in picture for a performer without a photo; it is not an image of the performer. */
     public const NO_IMAGE = 'no-image';
 
-    public const PERFORMER_NAME = '.actress-card-name';
+    public const PERFORMER_NAME = '.rnw-n';
 
-    public const PAGINATION_NAV = 'nav.pagination';
+    public const PAGINATION_NAV = 'nav.rnw-pg';
 
-    public const PAGE_CURRENT = 'span.current';
+    public const PAGE_CURRENT = 'span';
 
     public const PROFILE_NAME = '.profile-name';
 
