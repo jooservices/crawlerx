@@ -18,17 +18,13 @@ class FieldsTest extends TestCase
 
         self::assertSame('相内しおり', $p['name']);
         self::assertSame('1990-11-06', $p['birth_date_raw']);
-        self::assertSame(['単体作品', '3P・4P', '潮吹き', 'クラシック', '中出し'], $p['tags']);
+        self::assertSame(['単体作品', '3P・4P', '潮吹き', 'クラシック', '指マン'], $p['tags']);
         self::assertSame('手芸、裁縫、料理', $meta['hobby']);
         self::assertSame('新潟県', $meta['birthplace']);
-        self::assertStringContainsString('出身地新潟県', $meta['description']);
+        self::assertStringContainsString('新潟県出身の女優', $meta['description']);
         self::assertStringStartsWith('相内しおりの出演作品を', $meta['trend_summary']);
 
-        self::assertSame(['score' => 3.33, 'scale' => 5.0, 'votes' => null], $meta['review_average']);
-        self::assertSame('300円 〜 400円', $meta['price_range']);
-        self::assertSame('2010-07-10 〜 2026-05-25', $meta['release_range']);
-        self::assertSame(2, $meta['label_count']);
-        self::assertSame([['name' => 'SODクリエイト', 'count' => 5], ['name' => 'ワンズファクトリー', 'count' => 1]], $meta['top_makers']);
+        // The redesigned page replaced the old statistics block (review average, price range, makers) with a different one.
         self::assertSame('1sdca00017ai', $meta['sample_video']['content_id']);
     }
 
@@ -45,7 +41,8 @@ class FieldsTest extends TestCase
 
         self::assertSame([1, 2, 3], array_column($meta['popular_works'], 'rank'));
         self::assertStringNotContainsString('...', $meta['popular_works'][0]['title']);
-        self::assertSame('https://video.dmm.co.jp/av/list/?actress=1004850/', $meta['fanza_url']);
+        // The only shop button of the redesigned page links the sample video, not the actress list.
+        self::assertSame('https://video.dmm.co.jp/av/content/?id=1sdca00017ai', $meta['fanza_url']);
     }
 
     public function test_related_actresses_are_linked_with_ids(): void
@@ -60,7 +57,7 @@ class FieldsTest extends TestCase
     /** @return array<string, mixed> */
     private function performer(): array
     {
-        return (new PerformerDetail($this->clientWithFixture('Aisex/detail-aiuti-siori.html')))
+        return (new PerformerDetail($this->clientWithFixture('Aisex/detail-aiuti-siori-avnator.html')))
             ->execute(new CrawlRequestDto(url: 'https://www.aisex.jp/actress/1004850/', type: CrawlType::PerformerDetail))
             ->meta['performer'];
     }

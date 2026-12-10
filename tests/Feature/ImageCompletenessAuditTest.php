@@ -58,8 +58,8 @@ final class ImageCompletenessAuditTest extends CrawlerXTestCase
         yield 'fc2 list' => ['fc2', 'listing.html', $list(45)];
         yield 'duga detail' => ['duga', 'detail.html', $detail(10, 10)];
         yield 'duga ranking' => ['duga', 'listing-ranking.html', $list(100)];
-        yield 'aisex performer detail' => ['aisex', 'detail-aiuti-siori.html', ['cover' => 0, 'screenshots' => 0, 'thumbnails' => 0, 'photos' => 1]];
-        yield 'aisex performer list' => ['aisex', 'listing-page1.html', $people(36)];
+        yield 'aisex performer list' => ['aisex', 'listing-page1.html', $people(0)];
+        yield 'aisex performer detail (Avnator)' => ['aisex', 'detail-aiuti-siori-avnator.html', ['cover' => 0, 'screenshots' => 0, 'thumbnails' => 0, 'photos' => 1]];
         yield 'falenogroup detail fthtd' => ['falenogroup', 'detail-fthtd-243.html', $detail(15, 15)];
         yield 'falenogroup detail ftkd' => ['falenogroup', 'detail-ftkd-046.html', $detail(15, 15)];
         yield 'falenogroup detail noskn' => ['falenogroup', 'detail-noskn-106.html', $detail(17, 17)];
@@ -177,16 +177,15 @@ final class ImageCompletenessAuditTest extends CrawlerXTestCase
         }
     }
 
-    public function test_aisex_listing_and_related_cards_carry_the_photo_but_not_the_placeholder(): void
+    public function test_aisex_listing_has_no_photo_and_related_cards_carry_the_photo_but_not_the_placeholder(): void
     {
-        $items = $this->crawl('aisex', 'listing-page1.html')->items;
+        foreach ($this->crawl('aisex', 'listing-page1.html')->items as $item) {
+            self::assertNull($item->meta['performer']['profile_image_url'] ?? null);
+        }
 
-        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/ai.jpg', $items[1]->meta['performer']['profile_image_url']);
-        self::assertNull($items[0]->meta['performer']['profile_image_url']);
-
-        $related = $this->crawl('aisex', 'detail-aiuti-siori.html')->meta['performer']['metadata']['related_performers'];
+        $related = $this->crawl('aisex', 'detail-aiuti-siori-avnator.html')->meta['performer']['metadata']['related_performers'];
         self::assertCount(6, $related);
-        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/nanami_thina.jpg', $related[0]['profile_image_url']);
+        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/haruna_megumi.jpg', $related[0]['profile_image_url']);
         self::assertSame(6, count(array_filter(array_column($related, 'profile_image_url'))));
     }
 

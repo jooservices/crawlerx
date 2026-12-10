@@ -192,22 +192,19 @@ class ImageCompletenessTest extends TestCase
 
     // --- Performer-only adapters ------------------------------------------------------------------------------------
 
-    public function test_aisex_performer_listing_skips_the_no_image_stand_in(): void
+    public function test_aisex_performer_listing_has_no_profile_photo_because_its_cards_show_sale_covers(): void
     {
         $result = $this->crawl(AisexPerformerListing::class, 'Aisex/listing-page1.html', 'https://www.aisex.jp/actress/', CrawlType::PerformerListing);
         $photos = array_filter(array_map(static fn($item): ?string => $item->meta['performer']['profile_image_url'] ?? null, $result->items));
 
         self::assertCount(50, $result->items);
-        self::assertCount(36, $photos);
-        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/ai.jpg', $photos[1]);
-        foreach ($photos as $photo) {
-            self::assertStringNotContainsString('no-image', $photo);
-        }
+        // The picture of a card is the cover of a sale title: it must not be stored as a photo of the actress.
+        self::assertCount(0, $photos);
     }
 
     public function test_aisex_performer_detail_has_the_profile_photo(): void
     {
-        $item = $this->crawl(AisexPerformerDetail::class, 'Aisex/detail-aiuti-siori.html', 'https://www.aisex.jp/actress/1004850/', CrawlType::PerformerDetail);
+        $item = $this->crawl(AisexPerformerDetail::class, 'Aisex/detail-aiuti-siori-avnator.html', 'https://www.aisex.jp/actress/1004850/', CrawlType::PerformerDetail);
 
         self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/aiuti_siori.jpg', $item->meta['performer']['profile_image_url']);
     }
