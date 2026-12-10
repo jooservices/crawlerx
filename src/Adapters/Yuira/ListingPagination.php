@@ -10,7 +10,7 @@ use JOOservices\CrawlerX\Dto\CrawlPaginationDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
 use Symfony\Component\DomCrawler\Crawler;
 
-/** Reads the WooCommerce page numbers (`?product-page=N`) the listing prints. */
+/** Reads the page numbers the listing prints (`/products/page/N/`): the current one, the link to the next one and the last one. */
 final class ListingPagination
 {
     use NormalizesUrls;
@@ -19,7 +19,7 @@ final class ListingPagination
     public function fromPage(Crawler $page, CrawlRequestDto $request): CrawlPaginationDto
     {
         $currentPage = $this->currentPage($page, $request);
-        $nextHref = $this->firstAttribute($page, Selectors::PAGE_NEXT, 'href');
+        $nextHref = $this->linkToPage($page, $currentPage + 1);
         $nextUrl = $nextHref === null ? null : $this->absolute(Site::BASE_URL, $nextHref);
 
         return new CrawlPaginationDto(
@@ -46,5 +46,19 @@ final class ListingPagination
         );
 
         return max([$currentPage, ...array_map('intval', $numbers)]);
+    }
+
+    private function linkToPage(Crawler $page, int $number): ?string
+    {
+        foreach ($page->filter(Selectors::PAGE_NUMBER_LINKS) as $element) {
+            $link = new Crawler($element);
+            if (trim($link->text('')) === (string) $number) {
+                $href = $link->attr('href');
+
+                return $href === null || $href === '' ? null : $href;
+            }
+        }
+
+        return null;
     }
 }

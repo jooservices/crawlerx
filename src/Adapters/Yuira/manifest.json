@@ -55,10 +55,10 @@
             "profile": "adaptive",
             "readyMarkers": {
                 "listing": [
-                    "ul.products > li.product"
+                    ".product-grid a.product-card"
                 ],
                 "detail": [
-                    "h2.product_title"
+                    "h1.product-title"
                 ]
             },
             "soft404Markers": [
@@ -70,13 +70,13 @@
         "targetProfiles": {
             "all_products": {
                 "label": "All YUIRA products",
-                "url": "https://yuira.jp/allproduct/?orderby=date"
+                "url": "https://yuira.jp/products/"
             }
         },
         "defaultTargets": [
             {
                 "url_type": "listing",
-                "url": "https://yuira.jp/allproduct/?orderby=date",
+                "url": "https://yuira.jp/products/",
                 "paginated": true,
                 "loop": true,
                 "priority": 0,
@@ -85,24 +85,29 @@
         ],
         "fixtureSamples": [
             {
-                "url": "https://yuira.jp/allproduct/?orderby=date",
+                "url": "https://yuira.jp/products/",
                 "name": "listing-page1.html",
                 "type": "listing",
                 "followUps": [
                     {
-                        "url": "https://yuira.jp/allproduct/?orderby=date&product-page=2",
+                        "url": "https://yuira.jp/products/page/2/",
                         "name": "listing-page2.html"
                     }
                 ]
             },
             {
-                "url": "https://yuira.jp/allproduct/?orderby=date&product-page=2",
+                "url": "https://yuira.jp/products/page/2/",
                 "name": "listing-page2.html",
                 "type": "listing"
             },
             {
-                "url": "https://yuira.jp/product/%e3%81%bc%e3%81%8f%e3%81%a8%e5%85%ab%e5%b0%ba%e6%a7%98%e3%80%80%e3%81%bd%e3%81%bd%e3%81%a3%e3%81%a8%e3%81%88%e3%81%a3%e3%81%a1%e3%81%aa%e3%83%87%e3%82%ab%e5%b0%bb%e3%81%ab%e5%ad%95%e3%81%be%e3%81%9b/",
-                "name": "detail-gods-921.html",
+                "url": "https://yuira.jp/products/page/24/",
+                "name": "listing-last-page.html",
+                "type": "listing"
+            },
+            {
+                "url": "https://yuira.jp/products/yuira-%e5%8c%a0%e3%83%ad%e3%83%bc%e3%82%b7%e3%83%a7%e3%83%b3-%e6%a1%9c-200ml-%e6%97%a5%e6%9c%ac%e8%a3%bd%e9%a6%99%e3%82%8a%e4%bb%98%e3%81%8d/",
+                "name": "detail-lotion-sakura.html",
                 "type": "detail"
             }
         ],

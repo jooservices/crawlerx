@@ -64,14 +64,14 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         $items = [];
         foreach ($page->filter(Selectors::LISTING_CARDS) as $element) {
             $card = new Crawler($element);
-            $href = $this->firstAttribute($card, Selectors::CARD_LINK, 'href');
-            $title = $this->firstText($card, Selectors::CARD_LINK);
-            if ($href === null || $title === null) {
+            $href = $card->attr('href');
+            $title = $this->firstText($card, Selectors::CARD_TITLE);
+            if ($href === null || $href === '' || $title === null) {
                 continue;
             }
 
             $url = $this->absolute(Site::BASE_URL, $href);
-            $cover = $this->firstAttribute($card, Selectors::CARD_IMAGE, 'data-src');
+            $cover = $this->firstAttribute($card, Selectors::CARD_IMAGE, 'src');
             $items[] = MovieDto::item($url, Site::productId($url), $title, [
                 'cover_url' => $cover === null ? null : $this->absolute(Site::BASE_URL, $cover),
             ]);

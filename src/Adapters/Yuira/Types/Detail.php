@@ -23,8 +23,6 @@ final class Detail extends AbstractHtmlType implements TypeInterface
 {
     use ParsesHtml;
 
-    private const PRICE_LABEL = '参考価格';
-
     public function __construct(
         CrawlHttpClient $client,
         private readonly GalleryImages $gallery = new GalleryImages(),
@@ -83,20 +81,10 @@ final class Detail extends AbstractHtmlType implements TypeInterface
     private function metadata(Crawler $page, ProductFields $fields): array
     {
         return MovieMeta::filter([
-            MovieMeta::MAKER => $fields->value('メーカー'),
             'jan' => $fields->value('JAN'),
-            MovieMeta::PRICE => $this->price($page),
             'purchase_links' => $this->purchaseLinks($page),
             'source_fields' => $fields->sourceFields(),
         ]);
-    }
-
-    /** @return ?array{amount: ?float, currency: ?string, label: ?string} */
-    private function price(Crawler $page): ?array
-    {
-        $digits = preg_replace('/\D+/', '', (string) $this->firstText($page, Selectors::DETAIL_PRICE));
-
-        return $digits === '' || $digits === null ? null : MovieMeta::price((float) $digits, 'JPY', self::PRICE_LABEL);
     }
 
     /** @return list<array{name: string, url: string}> */
@@ -105,7 +93,8 @@ final class Detail extends AbstractHtmlType implements TypeInterface
         $links = [];
         foreach ($page->filter(Selectors::PURCHASE_LINK) as $element) {
             $link = new Crawler($element);
-            $name = $this->normalizeText($link->text(''));
+            // A shop button is its logo: the shop is named by the picture's alt text, or by the link text when there is none.
+            $name = $this->normalizeText($this->firstAttribute($link, 'img', 'alt') ?? $link->text(''));
             $href = trim((string) $link->attr('href'));
             if ($name !== null && $href !== '') {
                 $links[] = ['name' => $name, 'url' => $href];
