@@ -65,6 +65,25 @@ final class PerformerTest extends TestCase
         self::assertSame(10, $result->pagination->lastPage);
     }
 
+    public function test_listing_without_a_pager_leaves_the_total_unknown(): void
+    {
+        $html = (string) file_get_contents($this->fixturePath('Aisex/listing-page2.html'));
+        $withoutPager = preg_replace('#<nav class="rnw-pg".*?</nav>#s', '', $html);
+        self::assertIsString($withoutPager);
+        self::assertStringNotContainsString('<nav class="rnw-pg"', $withoutPager);
+
+        $result = (new PerformerListing($this->clientWithHtml($withoutPager)))->execute(new CrawlRequestDto(
+            url: 'https://www.aisex.jp/actress/?page=2',
+            type: CrawlType::PerformerListing,
+        ));
+        self::assertInstanceOf(CrawlListResultDto::class, $result);
+
+        self::assertSame(2, $result->pagination->currentPage);
+        self::assertFalse($result->pagination->hasNextPage);
+        // No pager is no evidence that page 2 is the end of the list.
+        self::assertNull($result->pagination->lastPage);
+    }
+
     public function test_listing_throws_when_no_performer_cards(): void
     {
         $client = $this->clientWithHtml('<html><body><div></div></body></html>');
@@ -79,7 +98,7 @@ final class PerformerTest extends TestCase
 
     public function test_detail_parses_bio_fields_from_live_fixture(): void
     {
-        $client = $this->clientWithFixture('Aisex/detail-aiuti-siori.html');
+        $client = $this->clientWithFixture('Aisex/detail-aiuti-siori-avnator.html');
         $result = (new PerformerDetail($client))->execute(new CrawlRequestDto(
             url: 'https://www.aisex.jp/actress/1004850/',
             type: CrawlType::PerformerDetail,
@@ -117,6 +136,22 @@ final class PerformerTest extends TestCase
         self::assertSame('相内しおり', $performer['name']);
         self::assertSame('あいうちしおり', $performer['metadata']['name_kana']);
         self::assertSame('1990-11-06', $performer['birth_date_raw']);
+    }
+
+    public function test_detail_name_reads_a_plain_heading_without_the_sale_suffix(): void
+    {
+        // The heading before the redesign held only the name: take the redesigned page and leave the suffix out.
+        $html = (string) file_get_contents($this->fixturePath('Aisex/detail-aiuti-siori-avnator.html'));
+        $plain = preg_replace('#<span class="rnw-h1s">.*?</span>#s', '', $html, -1, $removed);
+        self::assertIsString($plain);
+        self::assertSame(1, $removed);
+
+        $result = (new PerformerDetail($this->clientWithHtml($plain)))->execute(new CrawlRequestDto(
+            url: 'https://www.aisex.jp/actress/1004850/',
+            type: CrawlType::PerformerDetail,
+        ));
+
+        self::assertSame('相内しおり', $result->meta['performer']['name'] ?? null);
     }
 
     public function test_detail_throws_when_name_missing(): void

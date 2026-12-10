@@ -63,7 +63,8 @@ final class PerformerListing extends AbstractType implements TypeInterface
             throw new CrawlParseException('Aisex listing page did not contain performer cards.');
         }
 
-        $currentPage = $this->currentPage($crawler) ?? $this->queryNumber($request->url, 'page') ?? 1;
+        $pagerPage = $this->currentPage($crawler);
+        $currentPage = $pagerPage ?? $this->queryNumber($request->url, 'page') ?? 1;
         $nextUrl = $this->nextUrl($crawler, $request->url, $currentPage);
 
         return new CrawlListResultDto(
@@ -73,8 +74,9 @@ final class PerformerListing extends AbstractType implements TypeInterface
             items: array_values($items),
             pagination: new CrawlPaginationDto(
                 currentPage: $currentPage,
-                // The navigation shows a window of pages: only the end of the list says which page is the last one.
-                lastPage: $nextUrl === null ? $currentPage : null,
+                // The navigation shows a window of pages: only a pager that names its current page and links no
+                // further page says which one is the last. A page without the pager leaves the total unknown.
+                lastPage: $nextUrl === null && $pagerPage !== null ? $pagerPage : null,
                 nextPage: $nextUrl === null ? null : $this->queryNumber($nextUrl, 'page'),
                 nextUrl: $nextUrl,
                 hasNextPage: $nextUrl !== null,

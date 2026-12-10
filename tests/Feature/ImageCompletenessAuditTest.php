@@ -58,7 +58,6 @@ final class ImageCompletenessAuditTest extends CrawlerXTestCase
         yield 'fc2 list' => ['fc2', 'listing.html', $list(45)];
         yield 'duga detail' => ['duga', 'detail.html', $detail(10, 10)];
         yield 'duga ranking' => ['duga', 'listing-ranking.html', $list(100)];
-        yield 'aisex performer detail' => ['aisex', 'detail-aiuti-siori.html', ['cover' => 0, 'screenshots' => 0, 'thumbnails' => 0, 'photos' => 1]];
         yield 'aisex performer list' => ['aisex', 'listing-page1.html', $people(0)];
         yield 'aisex performer detail (Avnator)' => ['aisex', 'detail-aiuti-siori-avnator.html', ['cover' => 0, 'screenshots' => 0, 'thumbnails' => 0, 'photos' => 1]];
         yield 'falenogroup detail fthtd' => ['falenogroup', 'detail-fthtd-243.html', $detail(15, 15)];
@@ -184,9 +183,9 @@ final class ImageCompletenessAuditTest extends CrawlerXTestCase
             self::assertNull($item->meta['performer']['profile_image_url'] ?? null);
         }
 
-        $related = $this->crawl('aisex', 'detail-aiuti-siori.html')->meta['performer']['metadata']['related_performers'];
+        $related = $this->crawl('aisex', 'detail-aiuti-siori-avnator.html')->meta['performer']['metadata']['related_performers'];
         self::assertCount(6, $related);
-        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/nanami_thina.jpg', $related[0]['profile_image_url']);
+        self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/haruna_megumi.jpg', $related[0]['profile_image_url']);
         self::assertSame(6, count(array_filter(array_column($related, 'profile_image_url'))));
     }
 

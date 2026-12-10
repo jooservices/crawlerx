@@ -204,7 +204,7 @@ class ImageCompletenessTest extends TestCase
 
     public function test_aisex_performer_detail_has_the_profile_photo(): void
     {
-        $item = $this->crawl(AisexPerformerDetail::class, 'Aisex/detail-aiuti-siori.html', 'https://www.aisex.jp/actress/1004850/', CrawlType::PerformerDetail);
+        $item = $this->crawl(AisexPerformerDetail::class, 'Aisex/detail-aiuti-siori-avnator.html', 'https://www.aisex.jp/actress/1004850/', CrawlType::PerformerDetail);
 
         self::assertSame('http://pics.dmm.co.jp/mono/actjpgs/aiuti_siori.jpg', $item->meta['performer']['profile_image_url']);
     }
