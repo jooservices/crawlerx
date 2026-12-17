@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bring every direct Composer dependency (`captainhook`, `pint`, `phpstan-phpunit`, `phpunit`, `symfony/css-selector`, `symfony/dom-crawler`) and every npm dependency (`playwright` 1.66.0, `puppeteer` 26.2.0) to its latest release (JOOXCR-732).
 
+### Fixed
+
+- AiSex: read the redesigned performer statistics and maker chips, including listed and solo work counts, median price, FANZA review count and average, and releases per year (JOOXCR-747).
+
 ## [1.10.1] - 2026-12-10
 
 ### Fixed
