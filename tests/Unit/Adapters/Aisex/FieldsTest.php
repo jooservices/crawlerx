@@ -11,6 +11,85 @@ use JOOservices\CrawlerX\Tests\TestCase;
 
 class FieldsTest extends TestCase
 {
+    public function test_ac1_reads_the_redesigned_work_statistics_and_releases_per_year(): void
+    {
+        $meta = $this->performer()['metadata'];
+
+        self::assertSame([
+            '配信中の出演作' => '6本',
+            '単独作' => '6本',
+            '価格の中央値' => '300円',
+            'FANZAのユーザーレビュー' => '10件（平均3.50）',
+        ], $meta['work_stats'] ?? null);
+        self::assertSame(6, $meta['listed_work_count'] ?? null);
+        self::assertSame(6, $meta['solo_work_count'] ?? null);
+        self::assertSame([
+            'amount' => 300.0,
+            'currency' => 'JPY',
+            'label' => '300円',
+        ], $meta['median_price'] ?? null);
+        self::assertSame(10, $meta['fanza_review_count'] ?? null);
+        self::assertSame([
+            'score' => 3.5,
+            'scale' => null,
+            'votes' => 10,
+        ], $meta['review_average'] ?? null);
+        self::assertSame([
+            ['year' => 2026, 'work_count' => 1, 'solo_work_count' => 1],
+            ['year' => 2025, 'work_count' => 1, 'solo_work_count' => 1],
+            ['year' => 2012, 'work_count' => 1, 'solo_work_count' => 1],
+            ['year' => 2010, 'work_count' => 3, 'solo_work_count' => 3],
+        ], $meta['releases_per_year'] ?? null);
+
+        $partialMeta = $this->performer($this->withDataSection(
+            '<section id="data"><dl class="rnw-dl"><div><dt>配信中の出演作</dt><dd>6本</dd></div>'
+                . '<div><dt>FANZAのユーザーレビュー</dt><dd>評価未掲載</dd></div></dl>'
+                . '<table class="rnw-tb"><tbody><tr><td>2026年</td><td>1本</td></tr></tbody></table></section>',
+        ))['metadata'];
+        self::assertSame([
+            '配信中の出演作' => '6本',
+            'FANZAのユーザーレビュー' => '評価未掲載',
+        ], $partialMeta['work_stats'] ?? null);
+        self::assertArrayNotHasKey('median_price', $partialMeta);
+        self::assertArrayNotHasKey('review_average', $partialMeta);
+        self::assertArrayNotHasKey('releases_per_year', $partialMeta);
+        self::assertArrayNotHasKey('top_makers', $partialMeta);
+
+        $legacyHtml = $this->withDataSection(
+            '<section id="data"><table class="rnw-tb"><tbody><tr><td>2026年</td><td>1本</td></tr>'
+                . '</tbody></table></section>',
+        );
+        $legacyHtml = str_replace(
+            '</body>',
+            '<div class="actress-work-data"><dl><dt>レビュー平均</dt><dd>3.33 / 5</dd>'
+                . '<dt>掲載価格の範囲</dt><dd>500円～1,000円</dd>'
+                . '<dt>掲載作品の配信日</dt><dd>2010年～2025年</dd>'
+                . '<dt>レーベル数</dt><dd>2レーベル</dd>'
+                . '<dt>掲載作品のメーカー</dt><dd>SODクリエイト：5件 ／ ワンズファクトリー：1件</dd>'
+                . '</dl></div></body>',
+            $legacyHtml,
+        );
+        $legacyMeta = $this->performer($legacyHtml)['metadata'];
+        self::assertSame(['score' => 3.33, 'scale' => 5.0, 'votes' => null], $legacyMeta['review_average']);
+        self::assertSame('500円～1,000円', $legacyMeta['price_range']);
+        self::assertSame('2010年～2025年', $legacyMeta['release_range']);
+        self::assertSame([
+            ['name' => 'SODクリエイト', 'count' => 5],
+            ['name' => 'ワンズファクトリー', 'count' => 1],
+        ], $legacyMeta['top_makers']);
+        self::assertSame(2, $legacyMeta['label_count']);
+        self::assertArrayNotHasKey('median_price', $legacyMeta);
+        self::assertArrayNotHasKey('releases_per_year', $legacyMeta);
+    }
+
+    public function test_ac2_reads_top_makers_from_the_redesigned_chips(): void
+    {
+        self::assertSame([
+            ['name' => 'SODクリエイト', 'count' => 5],
+            ['name' => 'ワンズファクトリー', 'count' => 1],
+        ], $this->performer()['metadata']['top_makers'] ?? null);
+    }
+
     public function test_the_profile_yields_hobby_birthplace_tags_filmography_and_summary(): void
     {
         $p = $this->performer();
@@ -55,10 +134,24 @@ class FieldsTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function performer(): array
+    private function performer(?string $html = null): array
     {
-        return (new PerformerDetail($this->clientWithFixture('Aisex/detail-aiuti-siori-avnator.html')))
+        $client = $html === null
+            ? $this->clientWithFixture('Aisex/detail-aiuti-siori-avnator.html')
+            : $this->clientWithHtml($html);
+
+        return (new PerformerDetail($client))
             ->execute(new CrawlRequestDto(url: 'https://www.aisex.jp/actress/1004850/', type: CrawlType::PerformerDetail))
             ->meta['performer'];
+    }
+
+    private function withDataSection(string $section): string
+    {
+        $html = $this->loadFixture('Aisex/detail-aiuti-siori-avnator.html');
+        $updated = preg_replace('~<section\b[^>]*\bid="data"[^>]*>.*?</section>~s', $section, $html, 1, $count);
+        self::assertSame(1, $count);
+        self::assertIsString($updated);
+
+        return $updated;
     }
 }

@@ -52,6 +52,12 @@ final class PerformerDetail extends AbstractType implements TypeInterface
 
         $profile = $this->profileRows($crawler);
         $stats = $this->workStats($crawler);
+        $makerStats = $this->statByPrefix($stats, '掲載作品のメーカー');
+        $makerChips = $this->texts($crawler, '#data ul.rnw-chips li');
+        if ($makerChips !== []) {
+            $makerStats = implode(' ／ ', $makerChips);
+        }
+        $reviewStats = $stats['FANZAのユーザーレビュー'] ?? $this->statByPrefix($stats, 'レビュー平均');
 
         $data = array_filter([
             'external_id' => $externalId,
@@ -75,10 +81,15 @@ final class PerformerDetail extends AbstractType implements TypeInterface
             'description' => $this->firstText($crawler, '#actress-description-content'),
             'trend_summary' => $this->firstText($crawler, '.actress-unique-summary p'),
             'work_stats' => $stats,
-            'review_average' => $this->reviewAverage($this->statByPrefix($stats, 'レビュー平均')),
+            'listed_work_count' => $this->firstInt($stats['配信中の出演作'] ?? null),
+            'solo_work_count' => $this->firstInt($stats['単独作'] ?? null),
+            'median_price' => $this->medianPrice($stats['価格の中央値'] ?? null),
+            'fanza_review_count' => $this->firstInt($stats['FANZAのユーザーレビュー'] ?? null),
+            'review_average' => $this->reviewAverage($reviewStats),
+            'releases_per_year' => $this->releasesPerYear($crawler),
             'price_range' => $this->statByPrefix($stats, '掲載価格の範囲'),
             'release_range' => $stats['掲載作品の配信日'] ?? null,
-            'top_makers' => $this->countList($this->statByPrefix($stats, '掲載作品のメーカー')),
+            'top_makers' => $this->countList($makerStats),
             'label_count' => $this->firstInt($stats['レーベル数'] ?? null),
             'sample_video' => $this->sampleVideo($crawler),
             'fanza_url' => $this->fanzaUrl($crawler, '.dmm-link-btn'),
@@ -119,11 +130,11 @@ final class PerformerDetail extends AbstractType implements TypeInterface
         return $rows;
     }
 
-    /** @return array<string, string> the "掲載作品データ" definition list */
+    /** @return array<string, string> the legacy and redesigned definition-list statistics */
     private function workStats(Crawler $crawler): array
     {
         $stats = [];
-        $crawler->filter('.actress-work-data dl dt')->each(function (Crawler $term) use (&$stats): void {
+        $crawler->filter('#data dl.rnw-dl dt, .actress-work-data dl dt')->each(function (Crawler $term) use (&$stats): void {
             $label = $this->normalizeText($term->text(''));
             $next = $term->nextAll()->filter('dd')->first();
             $value = $next->count() > 0 ? $this->normalizeText($next->text('')) : null;
@@ -150,9 +161,27 @@ final class PerformerDetail extends AbstractType implements TypeInterface
     /** @return array{score: float, scale: ?float, votes: ?int}|null "3.33 / 5" */
     private function reviewAverage(?string $text): ?array
     {
-        return $text !== null && preg_match('/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/', $text, $match) === 1
-            ? MovieMeta::rating((float) $match[1], (float) $match[2])
+        if ($text === null) {
+            return null;
+        }
+
+        if (preg_match('/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/', $text, $match) === 1) {
+            return MovieMeta::rating((float) $match[1], (float) $match[2]);
+        }
+
+        return preg_match('/(\d+)\s*件\s*[（(]\s*平均\s*(\d+(?:\.\d+)?)\s*[）)]/u', $text, $match) === 1
+            ? MovieMeta::rating((float) $match[2], null, (int) $match[1])
             : null;
+    }
+
+    /** @return array{amount: ?float, currency: ?string, label: ?string}|null */
+    private function medianPrice(?string $text): ?array
+    {
+        if ($text === null || preg_match('/(\d[\d,]*)\s*円/u', $text, $match) !== 1) {
+            return null;
+        }
+
+        return MovieMeta::price((float) str_replace(',', '', $match[1]), 'JPY', $text);
     }
 
     /** @return list<array{name: string, count: int}> "SODクリエイト：5件 ／ ワンズファクトリー：1件" */
@@ -161,7 +190,7 @@ final class PerformerDetail extends AbstractType implements TypeInterface
         $items = [];
         $parts = preg_split('/\s*[／\/]\s*/u', (string) $text);
         foreach ($parts === false ? [] : $parts as $part) {
-            if (preg_match('/^(.+?)[：:]\s*(\d+)/u', $part, $match) === 1) {
+            if (preg_match('/^(.+?)(?:[：:]\s*|\s*[（(]\s*)(\d+)\s*(?:件|本)?\s*[）)]?$/u', $part, $match) === 1) {
                 $items[] = ['name' => trim($match[1]), 'count' => (int) $match[2]];
             }
         }
@@ -172,6 +201,27 @@ final class PerformerDetail extends AbstractType implements TypeInterface
     private function firstInt(?string $text): ?int
     {
         return $text !== null && preg_match('/\d+/', $text, $match) === 1 ? (int) $match[0] : null;
+    }
+
+    /** @return list<array{year: int, work_count: int, solo_work_count: int}> */
+    private function releasesPerYear(Crawler $crawler): array
+    {
+        $releases = [];
+        $crawler->filter('#data table.rnw-tb tbody tr')->each(function (Crawler $row) use (&$releases): void {
+            $cells = $row->filter('td');
+            if ($cells->count() < 3) {
+                return;
+            }
+
+            $year = $this->firstInt($this->normalizeText($cells->eq(0)->text('')));
+            $works = $this->firstInt($this->normalizeText($cells->eq(1)->text('')));
+            $soloWorks = $this->firstInt($this->normalizeText($cells->eq(2)->text('')));
+            if ($year !== null && $works !== null && $soloWorks !== null) {
+                $releases[] = ['year' => $year, 'work_count' => $works, 'solo_work_count' => $soloWorks];
+            }
+        });
+
+        return $releases;
     }
 
     /** @return array{url: string, content_id: ?string}|null the free sample video player (an iframe of the shop) */
