@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Update `symfony/dom-crawler` to v8.2.2, which fixes CVE-2026-151724 (DomCrawler let libxml expand the entities of third-party XML) and made `composer audit` fail (JOOXCR-732).
+
+### Changed
+
+- Bring every direct Composer dependency (`captainhook`, `pint`, `phpstan-phpunit`, `phpunit`, `symfony/css-selector`, `symfony/dom-crawler`) and every npm dependency (`playwright` 1.66.0, `puppeteer` 26.2.0) to its latest release (JOOXCR-732).
+
 ## [1.10.1] - 2026-12-10
 
 ### Fixed
