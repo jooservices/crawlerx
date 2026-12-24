@@ -69,7 +69,7 @@
         "fetch": {
             "profile": "adaptive",
             "readyMarkers": {
-                "listing": [".movie-cover-thumb"],
+                "listing": [".movie-cover-thumb", "body.post-type-archive-movies"],
                 "performer_listing": ["a.cut-text"],
                 "performer_detail": ["h1.idol-name"]
             },

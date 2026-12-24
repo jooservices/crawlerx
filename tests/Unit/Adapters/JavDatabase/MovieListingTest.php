@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace JOOservices\CrawlerX\Tests\Unit\Adapters\JavDatabase;
 
+use JOOservices\CrawlerX\Adapters\JavDatabase\MovieCards;
 use JOOservices\CrawlerX\Adapters\JavDatabase\Types\Listing;
+use JOOservices\CrawlerX\Dto\FetchResultDto;
+use JOOservices\CrawlerX\Enums\FetchMethod;
+use JOOservices\CrawlerX\Fetch\Request\ReadyMarkerGate;
+use Symfony\Component\DomCrawler\Crawler;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
 use JOOservices\CrawlerX\Enums\CrawlType;
@@ -167,6 +172,57 @@ class MovieListingTest extends TestCase
         $movie = $adapter->detectUrl('https://www.javdatabase.com/movies/urvrsp-641/');
         self::assertFalse($movie->matched, 'a movie page has no supported detail type');
         self::assertNull($movie->crawlType);
+    }
+
+    public function test_the_ready_markers_accept_an_empty_last_page_and_refuse_a_challenge_page(): void
+    {
+        $manifests = new FileAdapterManifestRegistry();
+        $markers = $manifests->get('javdatabase')?->readyMarkers['listing'] ?? [];
+        self::assertNotSame([], $markers);
+
+        $empty = $this->withoutCards($this->loadFixture('javdatabase/movies_page2.html'));
+        $ok = static fn(string $body): FetchResultDto => new FetchResultDto(
+            ok: true,
+            body: $body,
+            status: 200,
+            methodUsed: FetchMethod::Http,
+            elapsedMs: 1,
+            challengeDetected: false,
+        );
+
+        self::assertTrue(ReadyMarkerGate::apply($ok($empty), $markers)->ok, 'an empty terminal page is a valid listing');
+        self::assertTrue(ReadyMarkerGate::apply($ok($this->loadFixture('javdatabase/movies_page1.html')), $markers)->ok);
+
+        $challenge = '<html><head><title>Just a moment...</title></head><body class="no-js"><h1>Checking your browser before accessing javdatabase.com</h1>'
+            . '<div class="pagination-note">please wait</div></body></html>';
+        self::assertFalse(ReadyMarkerGate::apply($ok($challenge), $markers)->ok);
+    }
+
+    public function test_a_readable_duplicate_card_replaces_an_unreadable_first_one(): void
+    {
+        $card = static fn(string $code): string => '<div class="movie-cover-thumb"><p class="display-6 pcard">'
+            . ($code === '' ? '' : '<a href="/movies/dup-1/">' . $code . '</a>')
+            . '</p><a href="/movies/dup-1/"><img src="/c.webp"></a><div class="mt-auto">'
+            . ($code === '' ? '' : '<a href="/movies/dup-1/">Title ' . $code . '</a>') . '</div></div>';
+
+        $cards = new MovieCards();
+        $read = static fn(string $html): array => $cards->read(new Crawler($html), '.movie-cover-thumb', 'https://www.javdatabase.com/movies/');
+
+        $items = $read($card('') . $card('DUP-1'));
+        self::assertCount(1, $items);
+        self::assertSame('DUP-1', $items[0]['code']);
+
+        $items = $read($card('AAA-1') . $card('BBB-2'));
+        self::assertCount(1, $items);
+        self::assertSame('AAA-1', $items[0]['code'], 'first readable occurrence wins');
+    }
+
+    public function test_the_slug_accepts_only_the_site_and_its_subdomains(): void
+    {
+        self::assertSame('x', MovieCards::slug('https://javdatabase.com/movies/x/'));
+        self::assertSame('x', MovieCards::slug('https://WWW.JavDatabase.com/movies/x/'));
+        self::assertNull(MovieCards::slug('https://notjavdatabase.com/movies/x/'));
+        self::assertNull(MovieCards::slug('https://javdatabase.com.evil.test/movies/x/'));
     }
 
     private function crawl(string $fixture, string $url): CrawlListResultDto

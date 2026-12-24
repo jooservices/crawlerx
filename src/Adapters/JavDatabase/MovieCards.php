@@ -35,7 +35,7 @@ final class MovieCards
             $maker = $card->filter('span.btn a');
             $studioUrl = $maker->count() > 0 ? (string) $maker->first()->attr('href') : '';
             $cover = $this->firstAttribute($card, 'img', 'src');
-            $works[$href] ??= array_filter([
+            $work = array_filter([
                 'code' => $this->cleanText($this->firstText($card, 'p.pcard a') ?? ''),
                 'url' => $href,
                 'title' => $this->cleanText($this->firstText($card, '.mt-auto a') ?? ''),
@@ -45,6 +45,9 @@ final class MovieCards
                 'maker' => $maker->count() > 0 ? $this->cleanText($maker->first()->text('')) : null,
                 'studio_url' => $studioUrl === '' ? null : UriResolver::resolve($studioUrl, $baseUrl),
             ], static fn(mixed $value): bool => $value !== null && $value !== '');
+            if (! isset($works[$href]) || (! $this->readable($works[$href]) && $this->readable($work))) {
+                $works[$href] = $work;
+            }
         });
 
         return array_values($works);
@@ -56,8 +59,17 @@ final class MovieCards
         $path = parse_url($url, PHP_URL_PATH);
         $host = parse_url($url, PHP_URL_HOST);
 
-        return is_string($path) && is_string($host) && str_ends_with($host, 'javdatabase.com')
+        $host = is_string($host) ? strtolower($host) : '';
+        $onSite = $host === 'javdatabase.com' || str_ends_with($host, '.javdatabase.com');
+
+        return is_string($path) && $onSite
             && preg_match('#^/movies/([^/]+)/?$#', $path, $match) === 1 ? $match[1] : null;
+    }
+
+    /** @param array<string, mixed> $work */
+    private function readable(array $work): bool
+    {
+        return isset($work['code'], $work['title']);
     }
 
     private function movieUrl(Crawler $card, string $baseUrl): ?string
