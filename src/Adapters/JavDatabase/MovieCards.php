@@ -72,15 +72,17 @@ final class MovieCards
         return isset($work['code'], $work['title']);
     }
 
+    /** The first link of the card that leads to a movie of this site; a foreign link before it does not hide it. */
     private function movieUrl(Crawler $card, string $baseUrl): ?string
     {
-        $link = $card->filter('a[href*="/movies/"]');
-        if ($link->count() === 0) {
-            return null;
-        }
+        $found = null;
+        $card->filter('a[href*="/movies/"]')->each(function (Crawler $link) use (&$found, $baseUrl): void {
+            $url = UriResolver::resolve((string) $link->attr('href'), $baseUrl);
+            if ($found === null && self::slug($url) !== null) {
+                $found = $url;
+            }
+        });
 
-        $url = UriResolver::resolve((string) $link->first()->attr('href'), $baseUrl);
-
-        return self::slug($url) === null ? null : $url;
+        return $found;
     }
 }

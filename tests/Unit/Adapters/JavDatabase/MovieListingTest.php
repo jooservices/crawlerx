@@ -151,6 +151,16 @@ class MovieListingTest extends TestCase
         self::assertSame('https://www.javdatabase.com/movies/page/2/', $result->pagination->nextUrl);
     }
 
+    public function test_a_card_whose_first_movie_link_is_foreign_still_gives_its_own_movie(): void
+    {
+        $card = '<div class="card borderlesscard"><div class="card-body"><p class="display-6 pcard"><a href="https://sponsor.example/movies/x/">SPN-1</a></p>'
+            . '<div class="mt-auto"><a href="/movies/abc-123/">A title</a> 2026-01-02</div></div></div>';
+        $cards = (new MovieCards())->read(new Crawler('<main>' . $card . '</main>'), 'main .card.borderlesscard', 'https://www.javdatabase.com/movies/');
+
+        self::assertCount(1, $cards);
+        self::assertSame('https://www.javdatabase.com/movies/abc-123/', $cards[0]['url']);
+    }
+
     public function test_the_adapter_exposes_the_listing_and_detects_its_urls(): void
     {
         $manifests = new FileAdapterManifestRegistry();
