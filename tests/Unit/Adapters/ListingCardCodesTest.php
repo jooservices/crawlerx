@@ -62,7 +62,7 @@ final class ListingCardCodesTest extends TestCase
 
     public function test_javbus_other_fields_and_cards_are_unchanged(): void
     {
-        $this->assertMatchesSnapshot($this->javBusCards(), 'javbus-listing-live', [], ['https://www.javbus.com/en/J-99007_2026-09-09', 'https://www.javbus.com/en/INSTV-732']);
+        $this->assertMatchesSnapshot($this->javBusCards(), 'javbus-listing-live', ['https://www.javbus.com/en/J-99007_2026-09-09'], ['https://www.javbus.com/en/INSTV-732']);
     }
 
     /** @return array<string, array<string, mixed>> */
