@@ -11,6 +11,7 @@
     "adapter": {
         "class": "JOOservices\\CrawlerX\\Adapters\\JavDatabase\\JavDatabaseCrawler",
         "capabilities": [
+            "listing",
             "performer_listing",
             "performer_detail"
         ]
@@ -68,6 +69,7 @@
         "fetch": {
             "profile": "adaptive",
             "readyMarkers": {
+                "listing": [".movie-cover-thumb"],
                 "performer_listing": ["a.cut-text"],
                 "performer_detail": ["h1.idol-name"]
             },
@@ -77,6 +79,10 @@
             "javdatabase_idol_index": {
                 "label": "JAV Database Idol Index",
                 "url": "https://www.javdatabase.com/idols/"
+            },
+            "javdatabase_movie_index": {
+                "label": "JAV Database Movie Index",
+                "url": "https://www.javdatabase.com/movies/"
             }
         },
         "defaultTargets": [
@@ -86,6 +92,13 @@
                 "paginated": true,
                 "loop": true,
                 "priority": 0
+            },
+            {
+                "url_type": "javdatabase_movie_index",
+                "url": "https://www.javdatabase.com/movies/",
+                "paginated": true,
+                "loop": true,
+                "priority": 1
             }
         ],
         "fixtureSamples": [
@@ -93,6 +106,16 @@
                 "url": "https://www.javdatabase.com/idols/",
                 "name": "listing_page1.html",
                 "type": "performer_listing"
+            },
+            {
+                "url": "https://www.javdatabase.com/movies/",
+                "name": "movies_page1.html",
+                "type": "listing"
+            },
+            {
+                "url": "https://www.javdatabase.com/movies/page/2/",
+                "name": "movies_page2.html",
+                "type": "listing"
             },
             {
                 "url": "https://www.javdatabase.com/idols/yua-mikami/",

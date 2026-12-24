@@ -321,7 +321,7 @@ see [docs/adding-a-source.md](docs/adding-a-source.md).
 | HEYZO | `heyzo` | Yes | Yes | — | — | — |
 | Idol Gakuen | `idolgakuen` | Yes | Yes | — | — | — |
 | Jable | `jable` | Yes | Yes | — | Yes | Yes |
-| JAV Database | `javdatabase` | — | — | — | Yes | Yes |
+| JAV Database | `javdatabase` | Yes | — | — | Yes | Yes |
 | Jav321 | `jav321` | Yes | Yes | — | Yes | — |
 | JavBTC | `javbtc` | Yes | Yes | — | — | — |
 | JavBus | `javbus` | Yes | Yes | — | Yes | Yes |

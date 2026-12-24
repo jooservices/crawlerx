@@ -7,11 +7,11 @@ namespace JOOservices\CrawlerX\Adapters\JavDatabase\Types;
 use JOOservices\CrawlerX\Adapters\AbstractType;
 use JOOservices\CrawlerX\Adapters\Concerns\MatchesUrlPath;
 use JOOservices\CrawlerX\Adapters\Concerns\ParsesHtml;
+use JOOservices\CrawlerX\Adapters\JavDatabase\PageNavigation;
 use JOOservices\CrawlerX\Adapters\JavDatabase\Selectors;
 use JOOservices\CrawlerX\Contracts\CrawlHttpClient;
 use JOOservices\CrawlerX\Contracts\TypeInterface;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
-use JOOservices\CrawlerX\Dto\CrawlPaginationDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
 use JOOservices\CrawlerX\Dto\Entity\PerformerDto;
 use Psr\Http\Message\ResponseInterface;
@@ -82,21 +82,12 @@ final class PerformerListing extends AbstractType implements TypeInterface
                 );
             });
 
-        $nextUrl = $this->nextPageUrl($crawler, $request->url);
-        $lastPageNum = $this->lastPageNumber($crawler);
-
         return new CrawlListResultDto(
             url: $request->url,
             page: $request->page,
             entityType: 'performer',
             items: array_values($items),
-            pagination: new CrawlPaginationDto(
-                currentPage: $request->page,
-                lastPage: $lastPageNum,
-                nextPage: $nextUrl !== null ? $this->pageNumber($nextUrl) : null,
-                nextUrl: $nextUrl,
-                hasNextPage: $nextUrl !== null,
-            ),
+            pagination: (new PageNavigation())->pagination($crawler, $request->url, $request->page),
         );
     }
 
@@ -107,50 +98,6 @@ final class PerformerListing extends AbstractType implements TypeInterface
         $src = $card === null ? null : $this->firstAttribute($card, Selectors::PERFORMER_CARD_IMAGE, 'src');
 
         return $src === null ? null : UriResolver::resolve($src, $baseUrl);
-    }
-
-    private function nextPageUrl(Crawler $crawler, string $baseUrl): ?string
-    {
-        $node = $crawler->filter(Selectors::PAGINATION_NEXT);
-        if ($node->count() === 0) {
-            return null;
-        }
-
-        $href = $node->first()->attr('href');
-        if (! is_string($href) || $href === '') {
-            return null;
-        }
-
-        return UriResolver::resolve($href, $baseUrl);
-    }
-
-    private function lastPageNumber(Crawler $crawler): ?int
-    {
-        $node = $crawler->filter(Selectors::PAGINATION_LAST);
-        if ($node->count() === 0) {
-            return null;
-        }
-
-        $href = $node->first()->attr('href');
-        if (! is_string($href) || $href === '') {
-            return null;
-        }
-
-        if (preg_match('#/page/(\d+)/#', $href, $match) === 1) {
-            return (int) $match[1];
-        }
-
-        return null;
-    }
-
-    private function pageNumber(string $url): ?int
-    {
-        $path = parse_url($url, PHP_URL_PATH);
-        if (is_string($path) && preg_match('#/page/(\d+)/?#', $path, $match) === 1) {
-            return (int) $match[1];
-        }
-
-        return null;
     }
 
     private function externalId(string $url): ?string

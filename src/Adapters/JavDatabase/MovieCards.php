@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace JOOservices\CrawlerX\Adapters\JavDatabase;
+
+use JOOservices\CrawlerX\Adapters\Concerns\CleansText;
+use JOOservices\CrawlerX\Adapters\Concerns\ParsesHtml;
+use JOOservices\CrawlerX\Support\MovieMeta;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\UriResolver;
+
+/**
+ * The movie cards shared by the performer filmography and the movie listing: same markup, same fields.
+ * A card that does not link to a movie of this site (a sponsored banner card) is not a movie and is skipped.
+ */
+final class MovieCards
+{
+    use CleansText;
+    use ParsesHtml;
+
+    /**
+     * @return list<array<string, mixed>> code, url, title, date, age_at_release, cover_url, maker, studio_url (absent when not shown)
+     */
+    public function read(Crawler $crawler, string $cardSelector, string $baseUrl): array
+    {
+        $works = [];
+        $crawler->filter($cardSelector)->each(function (Crawler $card) use (&$works, $baseUrl): void {
+            $href = $this->movieUrl($card, $baseUrl);
+            if ($href === null) {
+                return;
+            }
+
+            $text = $this->cleanText($this->firstText($card, '.mt-auto') ?? '');
+            $maker = $card->filter('span.btn a');
+            $studioUrl = $maker->count() > 0 ? (string) $maker->first()->attr('href') : '';
+            $cover = $this->firstAttribute($card, 'img', 'src');
+            $works[$href] ??= array_filter([
+                'code' => $this->cleanText($this->firstText($card, 'p.pcard a') ?? ''),
+                'url' => $href,
+                'title' => $this->cleanText($this->firstText($card, '.mt-auto a') ?? ''),
+                'date' => MovieMeta::isoDate($text),
+                'age_at_release' => preg_match('/Age:\s*(\d+)/', $text, $age) === 1 ? (int) $age[1] : null,
+                'cover_url' => $cover === null ? null : UriResolver::resolve($cover, $baseUrl),
+                'maker' => $maker->count() > 0 ? $this->cleanText($maker->first()->text('')) : null,
+                'studio_url' => $studioUrl === '' ? null : UriResolver::resolve($studioUrl, $baseUrl),
+            ], static fn(mixed $value): bool => $value !== null && $value !== '');
+        });
+
+        return array_values($works);
+    }
+
+    /** The slug of a movie URL of this site, `/movies/<slug>/`; null for anything else. */
+    public static function slug(string $url): ?string
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($path) && is_string($host) && str_ends_with($host, 'javdatabase.com')
+            && preg_match('#^/movies/([^/]+)/?$#', $path, $match) === 1 ? $match[1] : null;
+    }
+
+    private function movieUrl(Crawler $card, string $baseUrl): ?string
+    {
+        $link = $card->filter('a[href*="/movies/"]');
+        if ($link->count() === 0) {
+            return null;
+        }
+
+        $url = UriResolver::resolve((string) $link->first()->attr('href'), $baseUrl);
+
+        return self::slug($url) === null ? null : $url;
+    }
+}
