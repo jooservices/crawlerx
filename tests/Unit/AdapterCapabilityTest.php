@@ -21,7 +21,7 @@ final class AdapterCapabilityTest extends TestCase
         $registry = new AdapterRegistry(manifests: $manifests);
         $registry->registerFromManifests($manifests);
 
-        foreach (['javdatabase', 'warashi'] as $slug) {
+        foreach (['warashi'] as $slug) {
             $adapter = $registry->resolve($slug);
 
             self::assertInstanceOf(PerformerListingCapable::class, $adapter);

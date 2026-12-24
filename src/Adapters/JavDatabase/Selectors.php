@@ -12,6 +12,10 @@ final class Selectors
 
     public const PAGINATION_LAST = 'a.page-link[aria-label="Last Page"]';
 
+    public const PAGINATION_CURRENT = 'ul.pagination li.page-item.active .page-link';
+
+    public const MOVIE_CARDS = 'main .card.borderlesscard';
+
     public const PERFORMER_NAME = 'h1.idol-name';
 
     public const PERFORMER_IMAGE = '.idol-portrait img';

@@ -8,6 +8,7 @@ use JOOservices\CrawlerX\Adapters\AbstractType;
 use JOOservices\CrawlerX\Adapters\Concerns\CleansText;
 use JOOservices\CrawlerX\Adapters\Concerns\MatchesUrlPath;
 use JOOservices\CrawlerX\Adapters\Concerns\ParsesHtml;
+use JOOservices\CrawlerX\Adapters\JavDatabase\MovieCards;
 use JOOservices\CrawlerX\Adapters\JavDatabase\Selectors;
 use JOOservices\CrawlerX\Contracts\CrawlHttpClient;
 use JOOservices\CrawlerX\Contracts\TypeInterface;
@@ -89,34 +90,6 @@ final class PerformerDetail extends AbstractType implements TypeInterface
         }
 
         return null;
-    }
-
-    /** @return list<array<string, mixed>> the movie cards of this page (code, title, date, age, cover, maker) */
-    private function filmography(Crawler $crawler): array
-    {
-        $works = [];
-        $crawler->filter('.facetwp-template .card')->each(function (Crawler $card) use (&$works): void {
-            $link = $card->filter('a[href*="/movies/"]');
-            $href = $link->count() > 0 ? (string) $link->first()->attr('href') : '';
-            if ($href === '') {
-                return;
-            }
-
-            $text = $this->cleanText($card->filter('.mt-auto')->count() > 0 ? $card->filter('.mt-auto')->first()->text('') : '');
-            $cover = $card->filter('img');
-            $maker = $card->filter('span.btn a');
-            $works[$href] ??= array_filter([
-                'code' => $this->cleanText($card->filter('p.pcard a')->count() > 0 ? $card->filter('p.pcard a')->first()->text('') : ''),
-                'url' => $href,
-                'title' => $card->filter('.mt-auto a')->count() > 0 ? $this->cleanText($card->filter('.mt-auto a')->first()->text('')) : null,
-                'date' => MovieMeta::isoDate($text),
-                'age_at_release' => preg_match('/Age:\s*(\d+)/', $text, $age) === 1 ? (int) $age[1] : null,
-                'cover_url' => $cover->count() > 0 ? $cover->first()->attr('src') : null,
-                'maker' => $maker->count() > 0 ? $this->cleanText($maker->first()->text('')) : null,
-            ], static fn(mixed $value): bool => $value !== null && $value !== '');
-        });
-
-        return array_values($works);
     }
 
     /**
@@ -262,7 +235,7 @@ final class PerformerDetail extends AbstractType implements TypeInterface
             'rating' => $this->rating($crawler),
             'social_links' => $this->socialLinks($crawler),
             'movie_count' => $this->movieCount($crawler),
-            'filmography' => $this->filmography($crawler),
+            'filmography' => (new MovieCards())->read($crawler, '.facetwp-template .card', $request->url),
             'gallery_images' => $this->galleryImages($crawler, $request->url),
             'filmography_next_url' => $this->nextPage($crawler, $request->url),
         ], fn(mixed $value): bool => $value !== null && $value !== '' && $value !== []);

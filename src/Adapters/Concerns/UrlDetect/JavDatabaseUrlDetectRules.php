@@ -45,6 +45,16 @@ trait JavDatabaseUrlDetectRules
                     '#^/idols/?$#i',
                 ),
             ),
+            new ImportMatchRule(
+                entity: ImportEntity::Movie,
+                urlType: 'listing',
+                crawlType: CrawlType::Listing,
+                priority: 50,
+                matcher: fn(string $url, string $path, string $query): bool => ImportRuleHelpers::pathMatches(
+                    $path,
+                    '#^/movies(?:/page/\d+)?/?$#i',
+                ),
+            ),
         ];
     }
 }

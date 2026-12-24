@@ -1,0 +1,10 @@
+{
+  "source_url": "https://www.javdatabase.com/movies/",
+  "final_url": "https://www.javdatabase.com/movies/",
+  "captured_at": "2026-12-23T00:00:00.000Z",
+  "http_status": 200,
+  "content_hash": "948f10c1f7acf2beb9b8860b5cd40f3e0e077551b399eb25978befbd63ecdf1c",
+  "target_type": "listing",
+  "fetch_method": "http",
+  "sanitized": false
+}
