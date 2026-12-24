@@ -64,7 +64,8 @@
             "profile": "adaptive",
             "readyMarkers": {
                 "listing": [
-                    "li.package"
+                    "li.package",
+                    "section.inner > ul a.btn[href*='/ym/']"
                 ],
                 "detail": [
                     "div.ttl"

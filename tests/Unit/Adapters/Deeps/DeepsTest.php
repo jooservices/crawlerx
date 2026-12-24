@@ -161,6 +161,14 @@ final class DeepsTest extends TestCase
         self::assertNull($result->pagination->nextUrl);
     }
 
+    public function test_a_later_page_whose_cards_do_not_parse_is_rejected(): void
+    {
+        $html = str_replace('<ul class="list_box"> </ul>', '<ul class="list_box"><li><a href="/moved/1">x</a></li></ul>', self::EMPTY_LIST);
+
+        $this->expectException(CrawlParseException::class);
+        (new Listing($this->clientWithHtml($html)))->execute(new CrawlRequestDto(url: 'https://deeps.net/item/index.php?0__50_5'));
+    }
+
     public function test_the_first_page_with_an_empty_list_is_still_rejected(): void
     {
         $this->expectException(CrawlParseException::class);

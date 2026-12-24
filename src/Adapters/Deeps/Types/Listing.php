@@ -58,7 +58,8 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         });
 
         $page = Site::pageNumber($request->url) ?? $request->page;
-        if ($items === [] && ($page === 1 || $crawler->filter(Selectors::LISTING_LIST)->count() === 0)) {
+        $emptyList = $crawler->filter(Selectors::LISTING_LIST)->count() > 0 && $crawler->filter(Selectors::LISTING_CARDS)->count() === 0;
+        if ($items === [] && ($page === 1 || ! $emptyList)) {
             throw new CrawlParseException('DEEP\'S listing page did not contain movie cards.');
         }
         if ($items === []) {

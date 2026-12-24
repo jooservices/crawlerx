@@ -104,7 +104,7 @@ final class Listing extends AbstractHtmlType implements TypeInterface
     {
         $crawler = $this->fetchCrawler($request);
         $url = $request->url;
-        for ($empty = 1; $crawler->filter('li.package')->count() === 0 && $empty < self::MAX_EMPTY_MONTHS; ++$empty) {
+        for ($back = 0; $crawler->filter('li.package')->count() === 0 && $back < self::MAX_EMPTY_MONTHS; ++$back) {
             $previous = $this->monthLink($crawler, self::PREVIOUS_MONTH);
             if ($previous === null || ! str_contains($url, '/ym/')) {
                 break;
