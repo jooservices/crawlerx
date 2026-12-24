@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - AiSex: read the redesigned performer statistics and maker chips, including listed and solo work counts, median price, FANZA review count and average, and releases per year (JOOXCR-747).
+- Maker CMS sources (madonna and its sister sites): a release date with more than one page no longer ends the walk through the dates (JOOXCR-758).
+- Indies: a month page leads on to the previous month, so the archive is reached (JOOXCR-758).
+- DEEP'S: an empty page after the last title ends the listing instead of failing (JOOXCR-758).
+- Smartflash: articles with a four-digit id are read (JOOXCR-758).
 
 ## [1.10.1] - 2026-12-10
 

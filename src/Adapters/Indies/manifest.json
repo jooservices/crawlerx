@@ -64,7 +64,8 @@
             "profile": "adaptive",
             "readyMarkers": {
                 "listing": [
-                    "li.package"
+                    "li.package",
+                    "section.inner > ul a.btn[href*='/ym/']"
                 ],
                 "detail": [
                     "div.ttl"
@@ -100,6 +101,16 @@
             }
         ],
         "fixtureSamples": [
+            {
+                "url": "https://www.indies-av.co.jp/ym/202701/",
+                "name": "list-202701.html",
+                "type": "listing"
+            },
+            {
+                "url": "https://www.indies-av.co.jp/ym/202612/",
+                "name": "list-202612.html",
+                "type": "listing"
+            },
             {
                 "url": "https://www.indies-av.co.jp/ym/202611/",
                 "name": "list-202611.html",

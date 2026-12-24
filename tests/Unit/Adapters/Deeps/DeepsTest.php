@@ -19,6 +19,9 @@ use JOOservices\CrawlerX\Tests\TestCase;
 
 final class DeepsTest extends TestCase
 {
+    /** Shape of the live page 5 capture (2026-12-24): header and pager present, the product list empty. */
+    private const EMPTY_LIST = '<html><body><main><div class="main_column"><section class="product_list_wrap"><div class="inner"><h1>作品一覧<span>全 2675 タイトル</span></h1></div><ul class="list_box"> </ul></section><p class="footbango"><a href="index.php?0__50_5" class="navbango">5</a></p></div></main></body></html>';
+
     private const ITEM = 'https://deeps.net/item/';
 
     public function test_detail_without_cast_or_director_from_real_capture(): void
@@ -146,6 +149,30 @@ final class DeepsTest extends TestCase
         self::assertNull($last->pagination->nextUrl);
         self::assertNull($last->pagination->nextPage);
         self::assertFalse($last->pagination->hasNextPage);
+    }
+
+    public function test_a_later_page_with_an_empty_list_is_the_end_of_the_listing(): void
+    {
+        $result = (new Listing($this->clientWithHtml(self::EMPTY_LIST)))->execute(new CrawlRequestDto(url: 'https://deeps.net/item/index.php?0__50_5'));
+
+        self::assertSame([], $result->items);
+        self::assertSame(5, $result->pagination->currentPage);
+        self::assertFalse($result->pagination->hasNextPage);
+        self::assertNull($result->pagination->nextUrl);
+    }
+
+    public function test_a_later_page_whose_cards_do_not_parse_is_rejected(): void
+    {
+        $html = str_replace('<ul class="list_box"> </ul>', '<ul class="list_box"><li><a href="/moved/1">x</a></li></ul>', self::EMPTY_LIST);
+
+        $this->expectException(CrawlParseException::class);
+        (new Listing($this->clientWithHtml($html)))->execute(new CrawlRequestDto(url: 'https://deeps.net/item/index.php?0__50_5'));
+    }
+
+    public function test_the_first_page_with_an_empty_list_is_still_rejected(): void
+    {
+        $this->expectException(CrawlParseException::class);
+        (new Listing($this->clientWithHtml(self::EMPTY_LIST)))->execute(new CrawlRequestDto(url: self::ITEM));
     }
 
     public function test_pages_without_data_are_rejected(): void
