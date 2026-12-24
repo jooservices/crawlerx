@@ -63,8 +63,9 @@ final class Listing extends AbstractHtmlType implements TypeInterface
                 return;
             }
 
-            $rawTitle = $this->movieTitle($box, $link);
-            $code = CodeNormalizer::canonical($rawTitle, $externalId, $url) ?? strtoupper($externalId);
+            $printedCode = $this->printedCode($box);
+            $rawTitle = $this->movieTitle($box, $link, $printedCode);
+            $code = $printedCode ?? CodeNormalizer::canonical($rawTitle, $externalId, $url) ?? strtoupper($externalId);
 
             $items[$url] = MovieDto::item(
                 url: $url,
@@ -176,7 +177,15 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         );
     }
 
-    private function movieTitle(Crawler $box, Crawler $link): ?string
+    /** The code the card prints: the first `<date>` of the info line. */
+    private function printedCode(Crawler $box): ?string
+    {
+        $dates = $box->filter('date');
+
+        return $dates->count() > 0 ? $this->normalizeText($dates->eq(0)->text('')) : null;
+    }
+
+    private function movieTitle(Crawler $box, Crawler $link, ?string $printedCode): ?string
     {
         if ($box->filter('img[title]')->count() > 0) {
             $title = $box->filter('img[title]')->first()->attr('title');
@@ -187,7 +196,24 @@ final class Listing extends AbstractHtmlType implements TypeInterface
 
         $title = $link->attr('title');
 
-        return is_string($title) && trim($title) !== '' ? $this->normalizeText($title) : $this->normalizeText($link->text(''));
+        $title = is_string($title) && trim($title) !== '' ? $this->normalizeText($title) : $this->normalizeText($link->text(''));
+
+        return $this->isPlaceholder($title, $printedCode) ? null : $title;
+    }
+
+    /** A title that is only the printed code, a separator and dates (`/ 2026-09-09`) names nothing. */
+    private function isPlaceholder(?string $title, ?string $printedCode): bool
+    {
+        if ($title === null) {
+            return true;
+        }
+
+        $rest = preg_replace('/\d{4}-\d{2}-\d{2}/', '', $title) ?? $title;
+        if ($printedCode !== null) {
+            $rest = str_ireplace($printedCode, '', $rest);
+        }
+
+        return trim($rest, " \t\n\r/") === '';
     }
 
     private function coverUrl(Crawler $box, string $baseUrl): ?string

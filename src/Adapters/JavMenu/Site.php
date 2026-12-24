@@ -26,6 +26,15 @@ final class Site
         return self::match($url, self::WORK_PATH);
     }
 
+    /**
+     * Whether a work id is a product code. `JAVC-` ids are cards of another kind (a personal video with no product
+     * code), whose id is only the site's own handle; a code is never derived from them.
+     */
+    public static function isProductCode(string $workId): bool
+    {
+        return preg_match('/^JAVC-/i', $workId) !== 1;
+    }
+
     /** The site's own performer id: the slug of `/actor/83V`. */
     public static function performerId(string $url): ?string
     {

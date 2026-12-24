@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - JAV Database reads the movie listing `/movies/` and `/movies/page/N/` (`listing`): code, URL, external id, title, release date, thumbnail cover and studio of every movie card, sponsored cards skipped, and the pagination (current, last, next page). The performer filmography and the listing share one card reader and one pagination reader. No movie detail type exists yet, so the items announce no next crawl (JOOXCR-761).
 
+### Fixed
+
+- JavMenu listing cards of another kind (`JAVC-` ids, 17 of the 23 cards of the censored page 2 capture) no longer carry their handle as a product code, so none can be turned into an invented one such as `KAWOZX-22`; their external id stays. The 23 cards of the maker capture and every other field are unchanged (JOOXCR-768).
+- JavBus listing cards read the code printed on the card (`J-99007`, not the URL slug `J-99007_2026-09-09`), and a card whose title is empty or only a date no longer gets the title `/ 2026-09-09` (JOOXCR-768).
+
 ## [1.10.2] - 2026-12-24
 
 ### Security
