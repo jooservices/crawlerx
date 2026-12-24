@@ -1,0 +1,280 @@
+{
+  "identity": {
+    "name": "Viet Vu",
+    "email": "jooservices@gmail.com",
+    "forbiddenTraces": [
+      "(?i)co-authored-by:.*(claude|anthropic|codex|openai|chatgpt|gpt|copilot|gemini|grok|opencode|deepseek|cursor)",
+      "(?i)generated (with|by)\\s+(?:claude|anthropic|codex|openai|chatgpt|gpt|copilot|gemini|grok|opencode|deepseek|cursor)\\b",
+      "🤖",
+      "(?i)\\bclaude code\\b"
+    ],
+    "sshKey": "~/.ssh/github_ed25519",
+    "githubUser": "soulevilx"
+  },
+  "setup": [
+    {
+      "name": "deps",
+      "cmd": "composer install --no-interaction --prefer-dist",
+      "cwd": "."
+    }
+  ],
+  "stages": [
+    {
+      "name": "validate",
+      "group": "static",
+      "order": 1,
+      "cmd": "composer validate --strict",
+      "cwd": ".",
+      "when": [
+        "composer.json",
+        "composer.lock"
+      ],
+      "parallel": "static",
+      "expectedSeconds": 10,
+      "requiresServices": [],
+      "changedCmd": "composer validate --strict"
+    },
+    {
+      "name": "lint",
+      "group": "static",
+      "order": 1,
+      "cmd": "composer lint",
+      "cwd": ".",
+      "when": [
+        "src/**/*.php",
+        "tests/**/*.php",
+        "composer.json",
+        "composer.lock",
+        "phpcs.xml",
+        "phpmd.xml",
+        "phpstan.neon",
+        "pint.json",
+        ".php-cs-fixer.dist.php"
+      ],
+      "parallel": "static",
+      "expectedSeconds": 180,
+      "requiresServices": [],
+      "changedCmd": "composer lint"
+    },
+    {
+      "name": "deptrac",
+      "group": "static",
+      "order": 1,
+      "cmd": "composer lint:deptrac",
+      "cwd": ".",
+      "when": [
+        "src/**/*.php",
+        "deptrac.yaml"
+      ],
+      "parallel": "static",
+      "expectedSeconds": 30,
+      "requiresServices": [],
+      "changedCmd": "composer lint:deptrac"
+    },
+    {
+      "name": "secrets",
+      "group": "static",
+      "order": 1,
+      "cmd": "gitleaks git --no-banner --redact .",
+      "cwd": ".",
+      "when": [],
+      "parallel": "static",
+      "expectedSeconds": 30,
+      "requiresServices": [],
+      "changedCmd": "gitleaks git --no-banner --redact ."
+    },
+    {
+      "name": "manifests",
+      "group": "static",
+      "order": 2,
+      "cmd": "composer check:manifests",
+      "cwd": ".",
+      "when": [
+        "src/**",
+        "tests/Fixtures/**",
+        "tools/check-manifests.php"
+      ],
+      "parallel": "",
+      "expectedSeconds": 20,
+      "requiresServices": [],
+      "changedCmd": "composer check:manifests"
+    },
+    {
+      "name": "changelog",
+      "group": "static",
+      "order": 2,
+      "cmd": "composer check:changelog",
+      "cwd": ".",
+      "when": [
+        "CHANGELOG.md",
+        "tools/check-changelog.php"
+      ],
+      "parallel": "",
+      "expectedSeconds": 10,
+      "requiresServices": [],
+      "changedCmd": "composer check:changelog"
+    },
+    {
+      "name": "fixtures-meta",
+      "group": "static",
+      "order": 2,
+      "cmd": "composer check:fixtures-meta",
+      "cwd": ".",
+      "when": [
+        "tests/Fixtures/**",
+        "tools/check-fixtures-meta.php"
+      ],
+      "parallel": "",
+      "expectedSeconds": 20,
+      "requiresServices": [],
+      "changedCmd": "composer check:fixtures-meta"
+    },
+    {
+      "name": "readme-sites",
+      "group": "static",
+      "order": 2,
+      "cmd": "composer check:readme-sites",
+      "cwd": ".",
+      "when": [
+        "README.md",
+        "src/**",
+        "tools/check-readme-sites.php"
+      ],
+      "parallel": "",
+      "expectedSeconds": 20,
+      "requiresServices": [],
+      "changedCmd": "composer check:readme-sites"
+    },
+    {
+      "name": "unit",
+      "group": "test",
+      "order": 3,
+      "cmd": "composer test:unit",
+      "cwd": ".",
+      "when": [
+        "src/**/*.php",
+        "tests/**/*.php",
+        "composer.json",
+        "composer.lock"
+      ],
+      "parallel": "test",
+      "expectedSeconds": 120,
+      "requiresServices": []
+    },
+    {
+      "name": "feature",
+      "group": "test",
+      "order": 3,
+      "cmd": "composer test:feature",
+      "cwd": ".",
+      "when": [
+        "src/**/*.php",
+        "tests/**/*.php",
+        "composer.json",
+        "composer.lock"
+      ],
+      "parallel": "test",
+      "expectedSeconds": 240,
+      "requiresServices": []
+    },
+    {
+      "name": "coverage-unit",
+      "group": "test",
+      "order": 4,
+      "cmd": "php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-clover build/coverage/clover-Unit.xml --testsuite Unit",
+      "cwd": ".",
+      "when": [],
+      "parallel": "",
+      "expectedSeconds": 300,
+      "requiresServices": []
+    },
+    {
+      "name": "coverage-feature",
+      "group": "test",
+      "order": 4,
+      "cmd": "php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-clover build/coverage/clover-Feature.xml --testsuite Feature",
+      "cwd": ".",
+      "when": [],
+      "parallel": "",
+      "expectedSeconds": 300,
+      "requiresServices": []
+    },
+    {
+      "name": "coverage-check",
+      "group": "analysis",
+      "order": 5,
+      "cmd": "composer coverage:check",
+      "cwd": ".",
+      "when": [],
+      "parallel": "",
+      "expectedSeconds": 30,
+      "requiresServices": []
+    },
+    {
+      "name": "sonar",
+      "group": "analysis",
+      "order": 6,
+      "cmd": "{workspace}/scripts/dev/sonar",
+      "cwd": ".",
+      "when": [],
+      "parallel": "",
+      "expectedSeconds": 300,
+      "requiresServices": []
+    }
+  ],
+  "testGlobs": [
+    "tests/**/*.php"
+  ],
+  "testNamePatterns": [
+    "function (test[A-Za-z0-9_]+)"
+  ],
+  "commitMessage": {
+    "regex": "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\\([^()\\r\\n]+\\): [A-Z].*[^.] \\(JOOXCR-[0-9]+\\)$",
+    "rules": {
+      "requireTicketKeyMatch": true
+    }
+  },
+  "protectedBranches": [
+    "develop",
+    "master"
+  ],
+  "ticketKeyRegex": "JOOXCR-[0-9]+",
+  "forbiddenPatterns": [
+    "@phpstan-ignore",
+    "//\\s*NOSONAR",
+    "//\\s*nolint",
+    "@codingStandardsIgnore",
+    "phpcs:ignore"
+  ],
+  "mechanicalPaths": [
+    "**/*.md",
+    "docs/**"
+  ],
+  "touchPoints": [
+    "src/**",
+    "tests/**",
+    "tools/**",
+    "scripts/**",
+    "docs/**",
+    ".github/**",
+    "README.md",
+    "CHANGELOG.md",
+    "composer.json",
+    "composer.lock"
+  ],
+  "skills": [
+    "engineering-principles",
+    "php-architecture"
+  ],
+  "environment": {
+    "runtimes": {
+      "php": ">=8.5.13"
+    },
+    "services": [],
+    "envFiles": [],
+    "databaseComment": "none",
+    "baselineStages": [
+      "lint"
+    ]
+  }
+}

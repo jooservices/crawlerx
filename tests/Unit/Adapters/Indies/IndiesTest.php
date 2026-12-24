@@ -10,8 +10,11 @@ use JOOservices\CrawlerX\Adapters\Indies\Types\Listing;
 use JOOservices\CrawlerX\Adapters\Indies\Types\PerformerDetail;
 use JOOservices\CrawlerX\Adapters\Indies\Types\PerformerListing;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Dto\FetchResultDto;
+use JOOservices\CrawlerX\Enums\FetchMethod;
 use JOOservices\CrawlerX\Enums\CrawlType;
 use JOOservices\CrawlerX\Exceptions\CrawlParseException;
+use JOOservices\CrawlerX\Fetch\Request\ReadyMarkerGate;
 use JOOservices\CrawlerX\Registry\AdapterRegistry;
 use JOOservices\CrawlerX\Registry\FileAdapterManifestRegistry;
 use JOOservices\CrawlerX\Services\ClientFactory;
@@ -99,7 +102,7 @@ final class IndiesTest extends TestCase
         self::assertStringNotContainsString('DSD-803', (string) json_encode($movie), 'the recommended block is not data');
     }
 
-    public function test_month_listing_cards_and_next_month_link(): void
+    public function test_month_listing_cards_and_previous_month_link(): void
     {
         $url = self::BASE . '/ym/202611/';
         $result = (new Listing($this->clientWithFixture('indies/list-202611.html')))->execute(new CrawlRequestDto(url: $url));
@@ -127,7 +130,58 @@ final class IndiesTest extends TestCase
         self::assertNull($result->pagination->lastPage);
         self::assertTrue($result->pagination->hasNextPage);
         self::assertSame(2, $result->pagination->nextPage);
+        self::assertSame(self::BASE . '/ym/202610/', $result->pagination->nextUrl);
+    }
+
+    public function test_newest_month_without_a_next_month_still_leads_back_to_the_previous_one(): void
+    {
+        $result = (new Listing($this->clientWithFixture('indies/list-202701.html')))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
+
+        self::assertCount(11, $result->items);
+        self::assertTrue($result->pagination->hasNextPage);
         self::assertSame(self::BASE . '/ym/202612/', $result->pagination->nextUrl);
+    }
+
+    public function test_three_empty_months_are_skipped(): void
+    {
+        $found = (new Listing($this->clientWithMappedResponses([
+            self::BASE . '/ym/202701/' => ['body' => $this->emptyMonth(202612)],
+            self::BASE . '/ym/202612/' => ['body' => $this->emptyMonth(202611)],
+            self::BASE . '/ym/202611/' => ['body' => $this->emptyMonth(202610)],
+            self::BASE . '/ym/202610/' => ['body' => $this->loadFixture('indies/list-202612.html')],
+        ])))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
+
+        self::assertCount(12, $found->items);
+        self::assertSame(self::BASE . '/ym/202611/', $found->pagination->nextUrl);
+    }
+
+    public function test_four_empty_months_end_the_walk(): void
+    {
+        $this->expectException(CrawlParseException::class);
+        (new Listing($this->clientWithMappedResponses([
+            self::BASE . '/ym/202701/' => ['body' => $this->emptyMonth(202612)],
+            self::BASE . '/ym/202612/' => ['body' => $this->emptyMonth(202611)],
+            self::BASE . '/ym/202611/' => ['body' => $this->emptyMonth(202610)],
+            self::BASE . '/ym/202610/' => ['body' => $this->emptyMonth(202609)],
+            self::BASE . '/ym/202609/' => ['body' => $this->loadFixture('indies/list-202611.html')],
+        ])))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
+    }
+
+    public function test_an_empty_month_passes_the_ready_gate_and_a_foreign_page_does_not(): void
+    {
+        $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 4) . '/src/Adapters/Indies/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+        $markers = $manifest['runtime']['fetch']['readyMarkers']['listing'];
+        $page = static fn(string $body): FetchResultDto => new FetchResultDto(true, $body, 200, FetchMethod::Http, 5, false);
+
+        self::assertTrue(ReadyMarkerGate::apply($page($this->emptyMonth(202612)), $markers)->ok);
+        self::assertTrue(ReadyMarkerGate::apply($page($this->loadFixture('indies/list-202701.html')), $markers)->ok);
+        self::assertFalse(ReadyMarkerGate::apply($page('<html><body><h1>Just a moment...</h1><a href="/ym/202612/">x</a></body></html>'), $markers)->ok);
+    }
+
+    private function emptyMonth(int $previous): string
+    {
+        return '<html><body><section class="inner"><h1><span class="flex-grow-1"><span class="h6">作品情報</span>x</span></h1>'
+            . '<ul><li><a class="btn btn-primary" href="' . self::BASE . '/ym/' . $previous . '/">前月</a></li></ul></section></body></html>';
     }
 
     public function test_label_listing_paginates_with_page_links(): void

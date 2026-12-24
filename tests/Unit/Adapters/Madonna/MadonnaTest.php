@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace JOOservices\CrawlerX\Tests\Unit\Adapters\Madonna;
 
 use JOOservices\CrawlerX\Adapters\Madonna\Site;
+use JOOservices\CrawlerX\Adapters\Shared\MakerCms\SiteConfig;
 use JOOservices\CrawlerX\Adapters\Shared\MakerCms\Types\Detail;
 use JOOservices\CrawlerX\Adapters\Shared\MakerCms\Types\Listing;
 use JOOservices\CrawlerX\Adapters\Shared\MakerCms\Types\PerformerDetail;
+use JOOservices\CrawlerX\Contracts\CrawlHttpClient;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Enums\CrawlErrorCode;
+use JOOservices\CrawlerX\Exceptions\CrawlFetchException;
+use JOOservices\CrawlerX\Exceptions\CrawlParseException;
 use JOOservices\CrawlerX\Tests\TestCase;
 
 final class MadonnaTest extends TestCase
@@ -89,6 +94,54 @@ final class MadonnaTest extends TestCase
         self::assertSame(412, $result->pagination->lastPage);
         self::assertTrue($result->pagination->hasNextPage);
         self::assertSame(self::BASE . '/works/date?page=2', $result->pagination->nextUrl);
+    }
+
+    public function test_date_spanning_several_pages_is_finished_and_the_index_keeps_its_next_page(): void
+    {
+        $client = $this->clientWithMappedResponses([
+            self::BASE . '/works/date' => ['body' => $this->loadFixture('madonna/dates.html')],
+            // The first release date of the index is served by a real two-page date capture (33 titles).
+            self::BASE . '/works/list/date/2026-12-01' => ['body' => $this->loadFixture('madonna/list-2027-01-12.html')],
+            self::BASE . '/works/list/date/2027-01-12?page=2' => ['body' => $this->loadFixture('madonna/list-2027-01-12-page-2.html')],
+        ]);
+        $result = (new Listing($client, Site::config()))->execute(new CrawlRequestDto(url: self::BASE . '/works/date'));
+        self::assertCount(33, $result->items);
+        self::assertSame(self::BASE . '/works/date?page=2', $result->pagination->nextUrl);
+        self::assertTrue($result->pagination->hasNextPage);
+        self::assertSame(2, $result->pagination->nextPage);
+    }
+
+    public function test_a_date_that_cannot_finish_in_time_is_a_retryable_timeout(): void
+    {
+        // Page two leads to itself, so only the time limit can end the walk: 20 seconds pass before every page.
+        $config = new SiteConfig(baseUrl: self::BASE, maker: 'Madonna', dateGapSeconds: 20);
+        $client = $this->dateClient(['body' => $this->loadFixture('madonna/list-2027-01-12.html')]);
+
+        try {
+            (new Listing($client, $config))->execute(new CrawlRequestDto(url: self::BASE . '/works/date'));
+            self::fail('The walk must not end as a success.');
+        } catch (CrawlFetchException $exception) {
+            self::assertSame(CrawlErrorCode::Timeout, $exception->errorCode);
+            self::assertTrue($exception->retryable);
+        }
+    }
+
+    public function test_a_later_page_of_a_date_without_cards_fails_the_whole_date(): void
+    {
+        $client = $this->dateClient(['body' => '<html><body><main><div class="p-search"></div>' . str_repeat('x', 64) . '</main></body></html>']);
+
+        $this->expectException(CrawlParseException::class);
+        (new Listing($client, Site::config()))->execute(new CrawlRequestDto(url: self::BASE . '/works/date'));
+    }
+
+    /** @param array{body: string} $secondPage */
+    private function dateClient(array $secondPage): CrawlHttpClient
+    {
+        return $this->clientWithMappedResponses([
+            self::BASE . '/works/date' => ['body' => $this->loadFixture('madonna/dates.html')],
+            self::BASE . '/works/list/date/2026-12-01' => ['body' => $this->loadFixture('madonna/list-2027-01-12.html')],
+            self::BASE . '/works/list/date/2027-01-12?page=2' => $secondPage,
+        ]);
     }
 
     public function test_direct_date_listing_cards_from_real_capture(): void

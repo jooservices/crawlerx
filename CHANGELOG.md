@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-24
+
+### Security
+
+- Update `symfony/dom-crawler` to v8.2.2, which fixes CVE-2026-151724 (DomCrawler let libxml expand the entities of third-party XML) and made `composer audit` fail (JOOXCR-732).
+
+### Changed
+
+- Bring every direct Composer dependency (`captainhook`, `pint`, `phpstan-phpunit`, `phpunit`, `symfony/css-selector`, `symfony/dom-crawler`) and every npm dependency (`playwright` 1.66.0, `puppeteer` 26.2.0) to its latest release (JOOXCR-732).
+
+### Fixed
+
+- AiSex: read the redesigned performer statistics and maker chips, including listed and solo work counts, median price, FANZA review count and average, and releases per year (JOOXCR-747).
+- Maker CMS sources (madonna and its sister sites): a release date with more than one page no longer ends the walk through the dates (JOOXCR-758).
+- Indies: a month page leads on to the previous month, so the archive is reached (JOOXCR-758).
+- DEEP'S: an empty page after the last title ends the listing instead of failing (JOOXCR-758).
+- Smartflash: articles with a four-digit id are read (JOOXCR-758).
+
 ## [1.10.1] - 2026-12-10
 
 ### Fixed

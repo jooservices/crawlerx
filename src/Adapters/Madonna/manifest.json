@@ -97,6 +97,16 @@
         ],
         "fixtureSamples": [
             {
+                "url": "https://madonna-av.com/works/list/date/2027-01-12",
+                "name": "list-2027-01-12.html",
+                "type": "listing"
+            },
+            {
+                "url": "https://madonna-av.com/works/list/date/2027-01-12?page=2",
+                "name": "list-2027-01-12-page-2.html",
+                "type": "listing"
+            },
+            {
                 "url": "https://madonna-av.com/works/list/date/2026-11-10",
                 "name": "list-2026-11-10.html",
                 "type": "listing"
