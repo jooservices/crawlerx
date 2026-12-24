@@ -7,13 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
-
-- Update `symfony/dom-crawler` to v8.2.2, which fixes CVE-2026-151724 (DomCrawler let libxml expand the entities of third-party XML) and made `composer audit` fail (JOOXCR-732).
-
 ### Added
 
 - JAV Database reads the movie listing `/movies/` and `/movies/page/N/` (`listing`): code, URL, external id, title, release date, thumbnail cover and studio of every movie card, sponsored cards skipped, and the pagination (current, last, next page). The performer filmography and the listing share one card reader and one pagination reader. No movie detail type exists yet, so the items announce no next crawl (JOOXCR-761).
+
+## [1.10.2] - 2026-12-24
+
+### Security
+
+- Update `symfony/dom-crawler` to v8.2.2, which fixes CVE-2026-151724 (DomCrawler let libxml expand the entities of third-party XML) and made `composer audit` fail (JOOXCR-732).
 
 ### Changed
 
