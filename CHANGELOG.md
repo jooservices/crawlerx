@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-24
+
+### Fixed
+
+- JavMenu listing cards of another kind (`JAVC-` ids, 17 of the 23 cards of the censored page 2 capture) no longer carry their handle as a product code, so none can be turned into an invented one such as `KAWOZX-22`; their external id stays. The 23 cards of the maker capture and every other field are unchanged (JOOXCR-768).
+- JavBus listing cards read the code printed on the card (`J-99007`, not the URL slug `J-99007_2026-09-09`), and a card whose title is empty or only a date no longer gets the title `/ 2026-09-09` (JOOXCR-768).
+
 ## [1.11.0] - 2026-12-24
 
 ### Added
