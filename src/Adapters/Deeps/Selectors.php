@@ -8,6 +8,8 @@ final class Selectors
 {
     public const LISTING_CARDS = '.main_column .product_list_wrap ul.list_box > li';
 
+    public const LISTING_LIST = '.main_column .product_list_wrap ul.list_box';
+
     public const LISTING_TOTAL = '.main_column .product_list_wrap h1 span';
 
     public const PAGE_LINKS = '.main_column p.footbango a.navbango';

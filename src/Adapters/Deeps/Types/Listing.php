@@ -57,11 +57,21 @@ final class Listing extends AbstractHtmlType implements TypeInterface
             ]));
         });
 
-        if ($items === []) {
+        $page = Site::pageNumber($request->url) ?? $request->page;
+        if ($items === [] && ($page === 1 || $crawler->filter(Selectors::LISTING_LIST)->count() === 0)) {
             throw new CrawlParseException('DEEP\'S listing page did not contain movie cards.');
         }
-
-        $page = Site::pageNumber($request->url) ?? $request->page;
+        if ($items === []) {
+            // The pager advertises far more pages than the catalogue fills: a later page answers with its
+            // header and an empty list. That is the end of the listing, not a markup change.
+            return new CrawlListResultDto(
+                url: $request->url,
+                page: $page,
+                entityType: 'movie',
+                items: [],
+                pagination: new CrawlPaginationDto(currentPage: $page, lastPage: $page, nextPage: null, nextUrl: null, hasNextPage: false),
+            );
+        }
 
         return new CrawlListResultDto(
             url: $request->url,

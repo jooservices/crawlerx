@@ -148,6 +148,22 @@ final class DeepsTest extends TestCase
         self::assertFalse($last->pagination->hasNextPage);
     }
 
+    public function test_a_later_page_with_an_empty_list_is_the_end_of_the_listing(): void
+    {
+        $result = (new Listing($this->clientWithFixture('deeps/list-page-5-empty.html')))->execute(new CrawlRequestDto(url: 'https://deeps.net/item/index.php?0__50_5'));
+
+        self::assertSame([], $result->items);
+        self::assertSame(5, $result->pagination->currentPage);
+        self::assertFalse($result->pagination->hasNextPage);
+        self::assertNull($result->pagination->nextUrl);
+    }
+
+    public function test_the_first_page_with_an_empty_list_is_still_rejected(): void
+    {
+        $this->expectException(CrawlParseException::class);
+        (new Listing($this->clientWithFixture('deeps/list-page-5-empty.html')))->execute(new CrawlRequestDto(url: self::ITEM));
+    }
+
     public function test_pages_without_data_are_rejected(): void
     {
         $this->expectException(CrawlParseException::class);
