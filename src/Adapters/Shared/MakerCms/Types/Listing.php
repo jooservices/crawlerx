@@ -19,7 +19,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class Listing extends AbstractType implements TypeInterface
 {
-    private const int MAX_GROUP_PAGES = 50;
+    private const int MAX_GROUP_PAGES = 10;
 
     public function __construct(private readonly CrawlHttpClient $client, private readonly SiteConfig $config)
     {
