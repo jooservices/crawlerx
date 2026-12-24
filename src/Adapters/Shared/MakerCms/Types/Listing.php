@@ -19,6 +19,8 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class Listing extends AbstractType implements TypeInterface
 {
+    private const int MAX_GROUP_PAGES = 50;
+
     public function __construct(private readonly CrawlHttpClient $client, private readonly SiteConfig $config)
     {
     }
@@ -47,9 +49,18 @@ final class Listing extends AbstractType implements TypeInterface
         if ($items === []) {
             throw new CrawlParseException('Maker CMS listing did not contain expected movie cards.');
         }
-        $next = $dom->filter('main a[rel="next"][href]');
-        if ($next->count() > 0) {
-            $nextUrl = $this->config->absolute($next->first()->attr('href') ?? '');
+        $groupNext = $this->nextLink($dom);
+        if ($group !== null) {
+            // A release date can span several pages. Finish the whole date here so the
+            // date index keeps its own next page and the chain walks on to the next date.
+            for ($guard = 0; $groupNext !== null && $guard < self::MAX_GROUP_PAGES; ++$guard) {
+                usleep(max(0, $this->config->dateGapSeconds) * 1_000_000);
+                $dom = $this->fetch($groupNext);
+                $items = [...$items, ...$this->items($dom, $fields, $date, $group)];
+                $groupNext = $this->nextLink($dom);
+            }
+        } elseif ($groupNext !== null) {
+            $nextUrl = $groupNext;
         }
 
         return new CrawlListResultDto(
@@ -65,6 +76,13 @@ final class Listing extends AbstractType implements TypeInterface
                 hasNextPage: $nextUrl !== null,
             ),
         );
+    }
+
+    private function nextLink(Crawler $dom): ?string
+    {
+        $next = $dom->filter('main a[rel="next"][href]');
+
+        return $next->count() > 0 ? $this->config->absolute($next->first()->attr('href') ?? '') : null;
     }
 
     private function fetch(string $url): Crawler

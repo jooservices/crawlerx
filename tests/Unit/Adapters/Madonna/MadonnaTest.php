@@ -91,6 +91,21 @@ final class MadonnaTest extends TestCase
         self::assertSame(self::BASE . '/works/date?page=2', $result->pagination->nextUrl);
     }
 
+    public function test_date_spanning_several_pages_is_finished_and_the_index_keeps_its_next_page(): void
+    {
+        $client = $this->clientWithMappedResponses([
+            self::BASE . '/works/date' => ['body' => $this->loadFixture('madonna/dates.html')],
+            // The first release date of the index is served by a real two-page date capture (33 titles).
+            self::BASE . '/works/list/date/2026-12-01' => ['body' => $this->loadFixture('madonna/list-2027-01-12.html')],
+            self::BASE . '/works/list/date/2027-01-12?page=2' => ['body' => $this->loadFixture('madonna/list-2027-01-12-page-2.html')],
+        ]);
+        $result = (new Listing($client, Site::config()))->execute(new CrawlRequestDto(url: self::BASE . '/works/date'));
+        self::assertCount(33, $result->items);
+        self::assertSame(self::BASE . '/works/date?page=2', $result->pagination->nextUrl);
+        self::assertTrue($result->pagination->hasNextPage);
+        self::assertSame(2, $result->pagination->nextPage);
+    }
+
     public function test_direct_date_listing_cards_from_real_capture(): void
     {
         $result = (new Listing($this->clientWithFixture('madonna/list-2026-11-10.html'), Site::config()))->execute(new CrawlRequestDto(url: self::BASE . '/works/list/date/2026-11-10'));
