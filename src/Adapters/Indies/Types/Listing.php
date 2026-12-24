@@ -25,6 +25,10 @@ final class Listing extends AbstractHtmlType implements TypeInterface
 {
     use ParsesHtml;
 
+    private const string PREVIOUS_MONTH = '前月';
+
+    private const int MAX_EMPTY_MONTHS = 3;
+
     protected function siteLabel(): string
     {
         return Site::LABEL;
@@ -37,7 +41,8 @@ final class Listing extends AbstractHtmlType implements TypeInterface
 
     public function execute(CrawlRequestDto $request): CrawlListResultDto
     {
-        $crawler = $this->fetchCrawler($request);
+        [$crawler, $url] = $this->monthCrawler($request);
+        $request = new CrawlRequestDto(url: $url, type: $request->type, page: $request->page, options: $request->options, fetch: $request->fetch, query: $request->query);
         $kind = $this->firstText($crawler, 'section.inner > h1 span.h6');
         $heading = $this->heading($crawler, $kind);
         $items = [];
@@ -89,6 +94,28 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         );
     }
 
+    /**
+     * A month with no title cards is not yet the end of the archive: look up to MAX_EMPTY_MONTHS months back
+     * before giving the page up. Other listings (label, genre) are never walked back.
+     *
+     * @return array{0: Crawler, 1: string}
+     */
+    private function monthCrawler(CrawlRequestDto $request): array
+    {
+        $crawler = $this->fetchCrawler($request);
+        $url = $request->url;
+        for ($empty = 1; $crawler->filter('li.package')->count() === 0 && $empty < self::MAX_EMPTY_MONTHS; ++$empty) {
+            $previous = $this->monthLink($crawler, self::PREVIOUS_MONTH);
+            if ($previous === null || ! str_contains($url, '/ym/')) {
+                break;
+            }
+            $url = $this->absolute($url, $previous);
+            $crawler = $this->fetchCrawler(new CrawlRequestDto(url: $url));
+        }
+
+        return [$crawler, $url];
+    }
+
     private function heading(Crawler $crawler, ?string $kind): ?string
     {
         $text = $this->firstText($crawler, 'section.inner > h1 span.flex-grow-1');
@@ -96,7 +123,7 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         return $text !== null && $kind !== null ? $this->normalizeText(str_replace($kind, '', $text)) : $text;
     }
 
-    /** Label and genre pages page with /page/N/ links; a month page links to the next month ("翌月"). */
+    /** Label and genre pages page with /page/N/ links; a month page leads on to the previous month ("前月"), newest first. */
     private function pagination(Crawler $crawler, CrawlRequestDto $request): CrawlPaginationDto
     {
         $nextLink = null;
@@ -110,7 +137,7 @@ final class Listing extends AbstractHtmlType implements TypeInterface
             }
         });
 
-        $nextLink ??= $this->monthLink($crawler);
+        $nextLink ??= $this->monthLink($crawler, self::PREVIOUS_MONTH);
         $nextUrl = $nextLink === null ? null : $this->absolute($request->url, $nextLink);
 
         return new CrawlPaginationDto(
@@ -122,11 +149,11 @@ final class Listing extends AbstractHtmlType implements TypeInterface
         );
     }
 
-    private function monthLink(Crawler $crawler): ?string
+    private function monthLink(Crawler $crawler, string $label): ?string
     {
         $link = null;
-        $crawler->filter('section.inner > ul a.btn[href]')->each(function (Crawler $anchor) use (&$link): void {
-            if ($link === null && $this->normalizeText($anchor->text('')) === '翌月') {
+        $crawler->filter('section.inner > ul a.btn[href]')->each(function (Crawler $anchor) use (&$link, $label): void {
+            if ($link === null && $this->normalizeText($anchor->text('')) === $label) {
                 $link = (string) $anchor->attr('href');
             }
         });

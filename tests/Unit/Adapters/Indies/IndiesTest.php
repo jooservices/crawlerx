@@ -9,6 +9,7 @@ use JOOservices\CrawlerX\Adapters\Indies\Types\Detail;
 use JOOservices\CrawlerX\Adapters\Indies\Types\Listing;
 use JOOservices\CrawlerX\Adapters\Indies\Types\PerformerDetail;
 use JOOservices\CrawlerX\Adapters\Indies\Types\PerformerListing;
+use JOOservices\CrawlerX\Contracts\CrawlHttpClient;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
 use JOOservices\CrawlerX\Enums\CrawlType;
 use JOOservices\CrawlerX\Exceptions\CrawlParseException;
@@ -99,7 +100,7 @@ final class IndiesTest extends TestCase
         self::assertStringNotContainsString('DSD-803', (string) json_encode($movie), 'the recommended block is not data');
     }
 
-    public function test_month_listing_cards_and_next_month_link(): void
+    public function test_month_listing_cards_and_previous_month_link(): void
     {
         $url = self::BASE . '/ym/202611/';
         $result = (new Listing($this->clientWithFixture('indies/list-202611.html')))->execute(new CrawlRequestDto(url: $url));
@@ -127,7 +128,38 @@ final class IndiesTest extends TestCase
         self::assertNull($result->pagination->lastPage);
         self::assertTrue($result->pagination->hasNextPage);
         self::assertSame(2, $result->pagination->nextPage);
+        self::assertSame(self::BASE . '/ym/202610/', $result->pagination->nextUrl);
+    }
+
+    public function test_newest_month_without_a_next_month_still_leads_back_to_the_previous_one(): void
+    {
+        $result = (new Listing($this->clientWithFixture('indies/list-202701.html')))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
+
+        self::assertCount(11, $result->items);
+        self::assertTrue($result->pagination->hasNextPage);
         self::assertSame(self::BASE . '/ym/202612/', $result->pagination->nextUrl);
+    }
+
+    public function test_an_empty_month_is_skipped_up_to_the_empty_month_bound_then_ends(): void
+    {
+        $empty = static fn(int $previous): string => '<html><body><section class="inner"><h1><span class="flex-grow-1"><span class="h6">作品情報</span>x</span></h1>'
+            . '<ul><li><a class="btn btn-primary" href="https://www.indies-av.co.jp/ym/' . $previous . '/">前月</a></li></ul></section></body></html>';
+        $responses = fn(array $months): CrawlHttpClient => $this->clientWithMappedResponses($months);
+
+        $found = (new Listing($responses([
+            self::BASE . '/ym/202701/' => ['body' => $empty(202612)],
+            self::BASE . '/ym/202612/' => ['body' => $this->loadFixture('indies/list-202612.html')],
+        ])))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
+        self::assertCount(12, $found->items);
+        self::assertSame(self::BASE . '/ym/202611/', $found->pagination->nextUrl);
+
+        $this->expectException(CrawlParseException::class);
+        (new Listing($responses([
+            self::BASE . '/ym/202701/' => ['body' => $empty(202612)],
+            self::BASE . '/ym/202612/' => ['body' => $empty(202611)],
+            self::BASE . '/ym/202611/' => ['body' => $empty(202610)],
+            self::BASE . '/ym/202610/' => ['body' => $this->loadFixture('indies/list-202611.html')],
+        ])))->execute(new CrawlRequestDto(url: self::BASE . '/ym/202701/'));
     }
 
     public function test_label_listing_paginates_with_page_links(): void
