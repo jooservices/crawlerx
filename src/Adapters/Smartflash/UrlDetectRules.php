@@ -42,7 +42,7 @@ trait UrlDetectRules
                 priority: 50,
                 matcher: fn(string $url, string $path, string $query): bool => ImportRuleHelpers::pathMatches(
                     $path,
-                    '#^/gravure(?:/[a-z0-9-]+)?(?:/\d{1,4})?/?$#i',
+                    '#^/gravure(?:/[a-z0-9-]+)?(?:/\d{1,3})?/?$#i',
                 ),
             ),
         ];

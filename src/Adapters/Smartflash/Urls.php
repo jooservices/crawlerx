@@ -7,7 +7,7 @@ namespace JOOservices\CrawlerX\Adapters\Smartflash;
 final class Urls
 {
     /** Article page, or one of its photo-viewer pages: /gravure/idol/432913/ and /gravure/idol/432913/image/1/. */
-    public const ARTICLE_PATH = '#^/gravure/[a-z0-9-]+/\d{5,}/(?:image/\d+/)?$#i';
+    public const ARTICLE_PATH = '#^/gravure/[a-z0-9-]+/\d{4,}/(?:image/\d+/)?$#i';
 
     /** The article address without the tracking query and without the photo-viewer suffix. */
     public static function article(string $url): string
@@ -28,7 +28,7 @@ final class Urls
     {
         $path = parse_url($url, PHP_URL_PATH);
 
-        return is_string($path) && preg_match('#^/gravure/[a-z0-9-]+/(\d{5,})(?:/|$)#i', $path, $match) === 1
+        return is_string($path) && preg_match('#^/gravure/[a-z0-9-]+/(\d{4,})(?:/|$)#i', $path, $match) === 1
             ? $match[1]
             : null;
     }

@@ -214,6 +214,17 @@ final class SmartflashTest extends TestCase
         self::assertTrue($pagination->hasNextPage);
     }
 
+    public function test_last_listing_page_of_four_digit_article_ids_is_read(): void
+    {
+        $result = (new Listing($this->clientWithFixture('smartflash/listing-idol-last-page.html')))->execute(new CrawlRequestDto(url: self::BASE . '/gravure/idol/157/'));
+
+        self::assertCount(23, $result->items);
+        self::assertSame(self::BASE . '/gravure/idol/4607/', $result->items[0]->url);
+        self::assertSame('4607', $result->items[0]->meta['gallery']['external_id']);
+        self::assertSame(157, $result->pagination->currentPage);
+        self::assertFalse($result->pagination->hasNextPage);
+    }
+
     public function test_listing_without_cards_fails(): void
     {
         $this->expectException(CrawlParseException::class);
@@ -235,6 +246,8 @@ final class SmartflashTest extends TestCase
             '/gravure/idol/' => CrawlType::Listing,
             '/gravure/idol/2/' => CrawlType::Listing,
             '/gravure/idol/432913/' => CrawlType::Gallery,
+            '/gravure/idol/4607/' => CrawlType::Gallery,
+            '/gravure/idol/157/' => CrawlType::Listing,
             '/gravure/idol/432913/?rf=2' => CrawlType::Gallery,
             '/gravure/idol/432913/image/1/' => CrawlType::Gallery,
         ];
