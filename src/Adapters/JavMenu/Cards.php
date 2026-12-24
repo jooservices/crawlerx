@@ -22,7 +22,7 @@ final class Cards
     /**
      * The work cards of a page, keyed by work URL. Advertising cards link to other sites and are skipped.
      *
-     * @return array<string, array{url: string, external_id: string, code: string, title: ?string, date: ?string, cover_url: ?string, online_available: bool, downloadable: bool, is_new: bool}>
+     * @return array<string, array{url: string, external_id: string, code: ?string, title: ?string, date: ?string, cover_url: ?string, online_available: bool, downloadable: bool, is_new: bool}>
      */
     public function works(Crawler $crawler, string $baseUrl): array
     {
@@ -35,11 +35,13 @@ final class Cards
                 return;
             }
 
+            $code = Site::isProductCode($externalId) ? $externalId : null;
+
             $works[$url] = [
                 'url' => $url,
                 'external_id' => $externalId,
-                'code' => $externalId,
-                'title' => $this->title($card, $externalId),
+                'code' => $code,
+                'title' => $this->title($card, $code),
                 'date' => MovieMeta::isoDate($this->firstText($card, Selectors::CARD_DATE)),
                 'cover_url' => $this->cover($card, $baseUrl),
                 'online_available' => $card->filter(Selectors::BADGE_ONLINE)->count() > 0,
@@ -90,10 +92,10 @@ final class Cards
     }
 
     /** The card title is "CODE title"; the code is a field of its own (the work id is the code). */
-    private function title(Crawler $card, string $code): ?string
+    private function title(Crawler $card, ?string $code): ?string
     {
         $title = $this->firstAttribute($card, Selectors::CARD_TITLE, 'title') ?? $this->firstText($card, Selectors::CARD_TITLE);
-        if ($title === null || ! str_starts_with($title, $code . ' ')) {
+        if ($title === null || $code === null || ! str_starts_with($title, $code . ' ')) {
             return $title;
         }
 
