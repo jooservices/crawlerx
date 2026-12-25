@@ -70,7 +70,7 @@
             "profile": "browser_likely",
             "chain": ["http", "flaresolverr", "playwright"],
             "readyMarkers": {
-                "listing": ["div.videos > div.video", ".starbox"],
+                "listing": ["div.videos > div.video", "div.videothumblist > div.videos", ".starbox"],
                 "detail": ["#video_title h3 a"],
                 "performer_listing": [".starbox"],
                 "performer_detail": ["h1.star_name, #star_name, .boxtitle"]
@@ -112,6 +112,11 @@
                 "url": "https://www.javlibrary.com/en/vl_star.php?s=ayubu",
                 "name": "performer-detail-ayubu-live.html",
                 "type": "performer_detail"
+            },
+            {
+                "url": "https://www.javlibrary.com/en/vl_star.php?&mode=2&s=a4edq",
+                "name": "listing-empty-star-a4edq.html",
+                "type": "supporting"
             }
         ],
         "defaultCrawlConfig": {
