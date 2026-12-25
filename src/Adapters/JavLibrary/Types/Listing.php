@@ -12,6 +12,7 @@ use JOOservices\CrawlerX\Dto\Entity\MovieDto;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
 use JOOservices\CrawlerX\Dto\CrawlPaginationDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Exceptions\CrawlParseException;
 use JOOservices\CrawlerX\Support\CodeNormalizer;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -63,6 +64,10 @@ final class Listing extends AbstractHtmlType implements TypeInterface
                 ],
             );
         });
+
+        if ($items === [] && $crawler->filter(Selectors::LISTING_CONTAINER)->count() === 0) {
+            throw new CrawlParseException('JavLibrary listing page did not contain a video container.');
+        }
 
         return new CrawlListResultDto(
             url: $request->url,
