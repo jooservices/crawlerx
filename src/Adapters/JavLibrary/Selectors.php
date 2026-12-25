@@ -6,6 +6,8 @@ namespace JOOservices\CrawlerX\Adapters\JavLibrary;
 
 final class Selectors
 {
+    public const LISTING_CONTAINER = 'div.videothumblist > div.videos';
+
     public const LISTING_VIDEOS = 'div.videos > div.video';
 
     public const LISTING_LINK = 'a[href*="?v="], a[href$=".html"]';
