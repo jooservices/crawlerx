@@ -8,6 +8,7 @@ use JOOservices\CrawlerX\Adapters\AbstractBaseCrawler;
 use JOOservices\CrawlerX\Contracts\DetailCapable;
 use JOOservices\CrawlerX\Contracts\GalleryCapable;
 use JOOservices\CrawlerX\Contracts\ListingCapable;
+use JOOservices\CrawlerX\Contracts\ListingRecoverable;
 use JOOservices\CrawlerX\Contracts\PerformerDetailCapable;
 use JOOservices\CrawlerX\Contracts\PerformerListingCapable;
 use JOOservices\CrawlerX\Contracts\PerformerSearchCapable;
@@ -17,6 +18,7 @@ use JOOservices\CrawlerX\Dto\CrawlItemResultDto;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
 use JOOservices\CrawlerX\Enums\CrawlType;
+use JOOservices\CrawlerX\Exceptions\CrawlFetchException;
 use JOOservices\CrawlerX\Exceptions\CrawlParseException;
 
 /**
@@ -46,6 +48,18 @@ final class AdapterExecutor
         }
 
         return $adapter->listing($request);
+    }
+
+    /** Asks an adapter for the listing a failed page fetch stands for; null when it cannot or does not provide one. */
+    public function recoverListing(SiteAdapter $adapter, CrawlRequestDto $request, CrawlFetchException $failure): ?CrawlListResultDto
+    {
+        if (! $adapter instanceof ListingRecoverable) {
+            return null;
+        }
+
+        $this->prepareAdapter($adapter, $request);
+
+        return $adapter->recoverListing($request, $failure);
     }
 
     public function detail(SiteAdapter $adapter, CrawlRequestDto $request): CrawlItemResultDto

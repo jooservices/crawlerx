@@ -10,10 +10,14 @@ use JOOservices\CrawlerX\Adapters\SimpleHtmlCrawler;
 use JOOservices\CrawlerX\Adapters\AvWiki\Types\Detail;
 use JOOservices\CrawlerX\Adapters\AvWiki\Types\Listing;
 use JOOservices\CrawlerX\Dto\AdapterManifestDto;
+use JOOservices\CrawlerX\Dto\CrawlListResultDto;
+use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Contracts\ListingRecoverable;
 use JOOservices\CrawlerX\Contracts\UrlDetectCapable;
+use JOOservices\CrawlerX\Exceptions\CrawlFetchException;
 use JOOservices\CrawlerX\Support\CrawlerUserAgent;
 
-final class AvWikiCrawler extends SimpleHtmlCrawler implements UrlDetectCapable
+final class AvWikiCrawler extends SimpleHtmlCrawler implements ListingRecoverable, UrlDetectCapable
 {
     use DetectsUrls;
     use AvWikiUrlDetectRules;
@@ -25,6 +29,15 @@ final class AvWikiCrawler extends SimpleHtmlCrawler implements UrlDetectCapable
     public function name(): string
     {
         return 'avwiki';
+    }
+
+    public function recoverListing(CrawlRequestDto $request, CrawlFetchException $failure): ?CrawlListResultDto
+    {
+        if (! ListingRecovery::isServerError($failure)) {
+            return null;
+        }
+
+        return (new ListingRecovery($this->client))->recover($request, $failure);
     }
 
     /**

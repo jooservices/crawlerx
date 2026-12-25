@@ -62,7 +62,21 @@ final class CrawlOrchestrator
 
         $profile = SiteProfileDto::fromManifest($manifest);
         $plan = $this->fetchPlanResolver->resolve($profile, $options?->fetch);
-        $fetch = $this->fetchChain->fetch($classified['url'], $profile, $plan, $options, $classified['type']);
+        try {
+            $fetch = $this->fetchChain->fetch($classified['url'], $profile, $plan, $options, $classified['type']);
+        } catch (CrawlFetchException $failure) {
+            $recovered = $classified['type'] === CrawlType::Listing
+                ? $this->service->site($classified['slug'])->recoverListing(
+                    new CrawlRequestDto(url: $classified['url'], type: $classified['type'], page: $classified['page'], options: $options, query: $query),
+                    $failure,
+                )
+                : null;
+            if ($recovered === null) {
+                throw $failure;
+            }
+
+            return $failure->fetch !== null ? $recovered->withFetch($failure->fetch) : $recovered;
+        }
 
         $request = new CrawlRequestDto(
             url: $fetch->finalUrl ?? $classified['url'],

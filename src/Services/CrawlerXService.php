@@ -7,6 +7,7 @@ namespace JOOservices\CrawlerX\Services;
 use JOOservices\CrawlerX\Dto\CrawlItemResultDto;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Exceptions\CrawlFetchException;
 use JOOservices\CrawlerX\Registry\AdapterRegistry;
 
 final class CrawlerXService
@@ -35,5 +36,10 @@ final class CrawlerXService
         $result = $this->executor->execute($adapter, $request);
 
         return $result;
+    }
+
+    public function recoverListing(CrawlRequestDto $request, CrawlFetchException $failure): ?CrawlListResultDto
+    {
+        return $this->executor->recoverListing($this->registry->resolve($this->currentSite), $request, $failure);
     }
 }

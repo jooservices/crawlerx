@@ -35,6 +35,19 @@ final class SiteTest extends TestCase
         );
     }
 
+    public function test_builds_the_range_url_of_the_posts_a_page_covers(): void
+    {
+        // Page 2025 of 20 starts at post (2025 - 1) * 20 = 40480.
+        self::assertSame(
+            'https://av-wiki.net/wp-json/wp/v2/posts?per_page=10&offset=40490&_embed=1',
+            Site::listingRangeUrl(40490, 10),
+        );
+        self::assertSame(
+            'https://av-wiki.net/wp-json/wp/v2/posts?per_page=1&offset=40499&_embed=1',
+            Site::listingRangeUrl(40499, 1),
+        );
+    }
+
     public function test_builds_detail_api_urls(): void
     {
         self::assertSame(

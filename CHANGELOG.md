@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- AV-Wiki listing: one post the site cannot render made every page that contains it answer HTTP 500, so the chain of pages stopped there for good (JavMeta page 2025 of 20, 2,024 pages and about 21 percent of the 195,197 posts done). A page that fails with 500 and nothing else is now requested again as halves of the same posts (`per_page` and `offset`) down to one post; a post that still fails alone is reported in the new `CrawlListResultDto::$skipped` (offset and single-post URL) and the page is returned with the others, with the pagination of the original page. Other failures are not worked around. New contract `ListingRecoverable`, new `CrawlSkippedItemDto` (JOOXCR-776).
 - JavMenu listing cards of another kind (`JAVC-` ids, 17 of the 23 cards of the censored page 2 capture) no longer carry their handle as a product code, so none can be turned into an invented one such as `KAWOZX-22`; their external id stays. The 23 cards of the maker capture and every other field are unchanged (JOOXCR-768).
 - JavBus listing cards read the code printed on the card (`J-99007`, not the URL slug `J-99007_2026-09-09`), and a card whose title is empty or only a date no longer gets the title `/ 2026-09-09` (JOOXCR-768).
 

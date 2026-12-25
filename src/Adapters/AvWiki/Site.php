@@ -30,6 +30,12 @@ final class Site
         return self::POSTS_URL . '?' . self::queryString($query);
     }
 
+    /** The posts at [offset, offset + count) of the listing, which is what page N of size S covers when offset = (N - 1) * S. */
+    public static function listingRangeUrl(int $offset, int $count): string
+    {
+        return self::POSTS_URL . '?' . self::queryString(['per_page' => $count, 'offset' => $offset, '_embed' => 1]);
+    }
+
     public static function listingPageUrl(string $sourceUrl, int $page): string
     {
         return self::listingApiUrl($sourceUrl, $page);

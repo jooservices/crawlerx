@@ -10,6 +10,21 @@ every following request (even for the same URL) is held for about 10.4 s before
 the full `200` response arrives. The adapter therefore issues the minimum:
 
 - **Listing**: one request per page, `/wp-json/wp/v2/posts?per_page=100&page=N&_embed=1`.
+- **A page the site cannot render**: one post that WordPress fails on makes every page
+  containing it answer HTTP 500, so the chain of pages used to stop there for good
+  (the queue row of such a page stayed `retry_pending`). When the fetch of a listing
+  page ends with 500 and nothing else, the adapter asks for the same posts again
+  as two halves (`per_page=<half>&offset=<first post>`, the posts a page covers are
+  `[(page - 1) * size, page * size)`), and again for every half that still fails,
+  down to one post. At most `2 * ceil(log2(size))` requests per broken post, and the
+  adapter gives up (throws the original failure) when more than 5 single posts of one
+  page fail. A post that fails alone is not in `items`; it is listed in
+  `CrawlListResultDto::$skipped` with its offset in the full listing and the
+  single-post URL, and the page is returned with every other post. The pagination is
+  that of the original page, so `nextPage`/`nextUrl` is the page after the original
+  range. Any other failure (502/503/504, a rate limit, no connection, a 404) is not
+  worked around, because it says nothing about one post and skipping on it would lose
+  posts.
 - **Detail**: one REST request, `/wp-json/wp/v2/posts?slug=<slug>&_embed=1`. Categories
   and tags are resolved from the embedded `wp:term` groups of that response; the
   `/categories` and `/tags` endpoints are never called. The article page is not

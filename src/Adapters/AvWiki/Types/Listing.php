@@ -12,8 +12,10 @@ use JOOservices\CrawlerX\Adapters\AvWiki\Site;
 use JOOservices\CrawlerX\Contracts\CrawlHttpClient;
 use JOOservices\CrawlerX\Contracts\TypeInterface;
 use JOOservices\CrawlerX\Dto\CrawlListResultDto;
+use JOOservices\CrawlerX\Dto\CrawlItemResultDto;
 use JOOservices\CrawlerX\Dto\CrawlPaginationDto;
 use JOOservices\CrawlerX\Dto\CrawlRequestDto;
+use JOOservices\CrawlerX\Dto\CrawlSkippedItemDto;
 
 final class Listing extends AbstractType implements TypeInterface
 {
@@ -27,6 +29,23 @@ final class Listing extends AbstractType implements TypeInterface
         $response = $this->client->get(Site::listingApiUrl($request->url, $page))->toPsrResponse();
         $payload = AvWikiJson::decode($response, 'listing');
         $posts = AvWikiJson::records($payload, 'listing');
+
+        return self::result(
+            $request,
+            $page,
+            self::items($posts),
+            self::headerInteger($response->getHeaderLine('X-WP-Total')),
+            self::headerInteger($response->getHeaderLine('X-WP-TotalPages')),
+            count($posts) === Site::pageSize($request->url),
+        );
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $posts
+     * @return list<CrawlItemResultDto>
+     */
+    public static function items(array $posts): array
+    {
         $items = [];
         foreach ($posts as $post) {
             $item = AvWikiFields::movie(
@@ -37,18 +56,34 @@ final class Listing extends AbstractType implements TypeInterface
             $items[$item->url] = $item;
         }
 
+        return array_values($items);
+    }
+
+    /**
+     * The page and its pagination. $totalPages is only valid when the response it came from covered the whole page.
+     *
+     * @param  list<CrawlItemResultDto>  $items
+     * @param  list<CrawlSkippedItemDto>  $skipped
+     */
+    public static function result(
+        CrawlRequestDto $request,
+        int $page,
+        array $items,
+        ?int $total,
+        ?int $totalPages,
+        bool $fullPage,
+        array $skipped = [],
+    ): CrawlListResultDto {
         $pageSize = Site::pageSize($request->url);
-        $total = $this->headerInteger($response->getHeaderLine('X-WP-Total'));
-        $totalPages = $this->headerInteger($response->getHeaderLine('X-WP-TotalPages'));
         $lastPage = $totalPages ?? ($total !== null ? (int) ceil($total / $pageSize) : null);
-        $hasNextPage = $lastPage !== null ? $page < $lastPage : count($posts) === $pageSize;
+        $hasNextPage = $lastPage !== null ? $page < $lastPage : $fullPage;
         $nextPage = $hasNextPage ? $page + 1 : null;
 
         return new CrawlListResultDto(
             url: $request->url,
             page: $page,
             entityType: 'movie',
-            items: array_values($items),
+            items: $items,
             pagination: new CrawlPaginationDto(
                 currentPage: $page,
                 lastPage: $lastPage,
@@ -56,10 +91,11 @@ final class Listing extends AbstractType implements TypeInterface
                 nextUrl: $nextPage !== null ? Site::listingPageUrl($request->url, $nextPage) : null,
                 hasNextPage: $hasNextPage,
             ),
+            skipped: $skipped,
         );
     }
 
-    private function headerInteger(string $value): ?int
+    public static function headerInteger(string $value): ?int
     {
         return ctype_digit($value) ? (int) $value : null;
     }
